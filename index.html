@@ -3,170 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digital OMR Sheet</title>
+    <title>Fun OMR & Study Buddy</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
     <style>
-        /* Custom styles to make the bubbles look like a real OMR sheet */
+        /* Playful Theme Styles */
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            background-color: #f5f3ff; /* soft purple-50 */
+        } 
+        
         .omr-bubble {
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            border: 2px solid #9ca3af; /* gray-400 */
+            border: 3px solid #ddd6fe; /* purple-200 */
+            background-color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: #4b5563; /* gray-600 */
+            font-size: 1rem;
+            font-weight: 800;
+            color: #8b5cf6; /* purple-500 */
             cursor: pointer;
-            transition: all 0.2s ease-in-out;
+            transition: all 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Bouncy effect */
             user-select: none;
+            box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.1);
         }
 
-        /* Hover effect during solving */
         .mode-solving .omr-bubble:hover {
-            background-color: #e5e7eb; /* gray-200 */
+            transform: scale(1.15) translateY(-2px);
+            border-color: #a78bfa; 
+            box-shadow: 0 6px 8px -1px rgba(139, 92, 246, 0.2);
         }
 
-        /* Selected state */
         .omr-bubble.selected {
-            background-color: #3b82f6; /* blue-500 */
-            border-color: #3b82f6;
+            background-color: #a855f7; /* purple-500 */
+            border-color: #9333ea;
             color: white;
+            transform: scale(1.1);
+            box-shadow: inset 0 3px 5px rgba(0,0,0,0.1);
         }
 
-        /* Correct answer state (Green) */
         .omr-bubble.correct {
             background-color: #22c55e; /* green-500 */
-            border-color: #22c55e;
+            border-color: #16a34a;
             color: white;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
         }
 
-        /* Incorrect answer state (Red) */
         .omr-bubble.incorrect {
             background-color: #ef4444; /* red-500 */
-            border-color: #ef4444;
+            border-color: #dc2626;
             color: white;
         }
 
-        /* The actual correct answer that the user missed (Outlined in Green) */
         .omr-bubble.missed-correct {
             background-color: #dcfce7; /* green-100 */
             border-color: #22c55e;
-            color: #166534; /* green-800 */
+            border-style: dashed;
+            color: #15803d; /* green-700 */
         }
         
-        /* Disable clicks in review mode */
         .mode-review .omr-bubble {
             cursor: default;
         }
+
+        /* Fun Scrollbar */
+        textarea::-webkit-scrollbar { width: 10px; }
+        textarea::-webkit-scrollbar-track { background: #f3e8ff; border-radius: 8px; }
+        textarea::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 8px; border: 2px solid #f3e8ff; }
+        textarea::-webkit-scrollbar-thumb:hover { background: #c084fc; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+<body class="text-slate-800 pb-12 selection:bg-pink-300">
 
-    <div class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         
-        <!-- Header Section -->
-        <header class="bg-white rounded-xl shadow-sm p-6 mb-6 flex flex-col sm:flex-row items-center justify-between border border-gray-100">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Digital OMR Sheet</h1>
-                <p class="text-sm text-gray-500 mt-1">Practice without spoiling your books.</p>
+        <!-- Playful Header: Title, Pomodoro, and Music Player -->
+        <header class="flex flex-col lg:flex-row items-stretch justify-between gap-6 mb-8">
+            
+            <!-- App Identity -->
+            <div class="bg-gradient-to-br from-purple-500 to-pink-500 p-8 rounded-[2rem] shadow-xl text-white flex-1 flex flex-col justify-center border-4 border-white transform hover:-translate-y-1 transition-transform">
+                <h1 class="text-4xl font-black tracking-tight mb-2 flex items-center gap-3">
+                    <span>✨</span> Smart OMR Buddy
+                </h1>
+                <p class="text-purple-100 font-bold text-lg opacity-90">Practice, analyze, and learn with joy!</p>
             </div>
             
-            <!-- Timer & Controls -->
-            <div class="mt-4 sm:mt-0 flex items-center gap-4">
-                <div class="bg-gray-100 px-4 py-2 rounded-lg font-mono text-xl font-semibold text-gray-700 w-32 text-center" id="timerDisplay">
-                    00:00:00
+            <!-- Pomodoro Timer Module -->
+            <div class="bg-white p-5 rounded-[2rem] shadow-xl border-4 border-white flex flex-col items-center justify-center relative min-w-[280px]">
+                <div class="flex gap-2 mb-3 bg-purple-50 p-1.5 rounded-full border-2 border-purple-100">
+                    <button onclick="setPomodoro(25)" class="text-xs font-black px-4 py-2 rounded-full bg-white text-purple-600 shadow-sm hover:scale-105 transition" title="25m Focus">Focus</button>
+                    <button onclick="setPomodoro(5)" class="text-xs font-black px-4 py-2 rounded-full text-pink-500 hover:bg-white hover:shadow-sm hover:scale-105 transition" title="5m Break">Break</button>
                 </div>
-                <button id="timerBtn" class="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-medium hover:bg-blue-200 transition" onclick="toggleTimer()">
-                    Start Timer
-                </button>
+                <div class="flex items-center gap-4">
+                    <div class="font-mono text-5xl font-black text-purple-600 drop-shadow-sm" id="pomodoroDisplay">
+                        25:00
+                    </div>
+                    <!-- Squishy Playful Button -->
+                    <button id="pomodoroBtn" class="bg-purple-600 text-white px-6 py-3 rounded-2xl font-black border-b-4 border-purple-800 active:border-b-0 active:translate-y-1 transition-all" onclick="togglePomodoro()">
+                        START
+                    </button>
+                </div>
             </div>
         </header>
 
-        <!-- Setup & Controls Bar -->
-        <div id="setupPanel" class="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-100 flex flex-wrap items-end gap-4">
+        <!-- Setup Panel -->
+        <div id="setupPanel" class="bg-white rounded-[2rem] shadow-lg p-8 mb-8 border-4 border-white flex flex-wrap items-end gap-6">
             <div class="flex-1 min-w-[200px]">
-                <label for="numQuestions" class="block text-sm font-medium text-gray-700 mb-1">Number of Questions</label>
-                <input type="number" id="numQuestions" value="50" min="1" max="200" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                <label for="numQuestions" class="block text-base font-black text-purple-800 mb-2">Total Questions</label>
+                <input type="number" id="numQuestions" value="50" min="1" max="200" class="w-full bg-purple-50 border-2 border-purple-200 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition font-bold text-purple-900 text-lg">
             </div>
             <div class="flex-1 min-w-[200px]">
-                <label for="optionsCount" class="block text-sm font-medium text-gray-700 mb-1">Options per Question</label>
-                <select id="optionsCount" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-                    <option value="4">4 Options (A, B, C, D)</option>
-                    <option value="5">5 Options (A, B, C, D, E)</option>
+                <label for="optionsCount" class="block text-base font-black text-purple-800 mb-2">Options</label>
+                <select id="optionsCount" class="w-full bg-purple-50 border-2 border-purple-200 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition font-bold text-purple-900 text-lg">
+                    <option value="4">4 Options (A-D)</option>
+                    <option value="5">5 Options (A-E)</option>
                 </select>
             </div>
-            <button onclick="generateSheet()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition shadow-sm w-full sm:w-auto">
-                Generate Sheet
+            <button onclick="generateSheet()" class="bg-pink-500 text-white px-8 py-4 rounded-2xl font-black text-lg border-b-4 border-pink-700 active:border-b-0 active:translate-y-1 transition-all shadow-md w-full sm:w-auto">
+                🚀 Let's Practice!
             </button>
-            <button onclick="resetApp()" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-300 transition w-full sm:w-auto">
-                Reset All
+            <button onclick="resetApp()" class="bg-purple-100 text-purple-700 px-6 py-4 rounded-2xl font-black text-lg border-b-4 border-purple-300 active:border-b-0 active:translate-y-1 transition-all w-full sm:w-auto hover:bg-purple-200">
+                Reset
             </button>
         </div>
 
-        <!-- Notification Message Area (Replaces annoying alerts) -->
-        <div id="messageArea" class="hidden mb-6 p-4 rounded-lg text-sm font-medium"></div>
+        <div id="messageArea" class="hidden mb-8 p-4 rounded-2xl text-base font-black border-2"></div>
 
         <!-- Main OMR Area -->
-        <div id="omrContainer" class="bg-white rounded-xl shadow-sm p-6 sm:p-8 border border-gray-100 mode-solving hidden">
+        <div id="omrContainer" class="bg-white rounded-[2rem] shadow-lg p-6 sm:p-10 border-4 border-white mode-solving hidden relative">
             
-            <div class="flex justify-between items-center mb-6 border-b pb-4">
-                <h2 class="text-xl font-bold text-gray-800" id="modeTitle">Solving Mode</h2>
-                <button id="switchModeBtn" onclick="prepareChecking()" class="bg-green-600 text-white px-5 py-2 rounded-lg font-medium hover:bg-green-700 transition shadow-sm">
-                    Done? Switch to Checking Mode
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 border-b-4 border-purple-50 pb-6 gap-4">
+                <div>
+                    <h2 class="text-3xl font-black text-purple-900" id="modeTitle">Solving Mode</h2>
+                    <p class="text-base text-purple-500 font-bold mt-1" id="modeSubtitle">Tip: Click the flag icon if you are guessing to review later!</p>
+                </div>
+                <button id="switchModeBtn" onclick="prepareChecking()" class="bg-green-500 text-white px-8 py-4 rounded-2xl font-black text-lg border-b-4 border-green-700 active:border-b-0 active:translate-y-1 transition-all shadow-md flex items-center gap-2">
+                    Submit & Grade
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </button>
             </div>
 
-            <!-- The Grid where questions will be injected -->
-            <div id="omrGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-4">
-                <!-- Javascript will populate this -->
+            <!-- The Grid -->
+            <div id="omrGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-12 gap-y-6">
+                <!-- Javascript populates this -->
             </div>
 
         </div>
 
-        <!-- Checking Input Panel (Hidden during solving) -->
-        <div id="checkingPanel" class="bg-indigo-50 rounded-xl shadow-sm p-6 mt-6 border border-indigo-100 hidden">
-            <h3 class="text-lg font-bold text-indigo-900 mb-2">Enter Answer Key</h3>
-            <p class="text-sm text-indigo-700 mb-4">
-                Type the correct answers as a continuous string. For example: <span class="font-mono bg-indigo-100 px-1 rounded">ABCDA</span>. Spaces and commas are ignored.
+        <!-- Checking Input Panel -->
+        <div id="checkingPanel" class="bg-purple-900 rounded-[2rem] shadow-2xl p-8 sm:p-10 mt-8 hidden text-white border-4 border-purple-700 relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-pink-500 rounded-full opacity-20 blur-2xl"></div>
+            
+            <h3 class="text-2xl font-black mb-2 relative z-10">⚡ Fast Answer Grading</h3>
+            <p class="text-purple-200 text-base font-bold mb-6 relative z-10">
+                Type your book's answer key continuously (e.g., <span class="bg-purple-800 px-2 py-1 rounded-lg border border-purple-600 shadow-inner">ABCDA</span>).
             </p>
-            <textarea id="answerKeyInput" rows="3" class="w-full border border-indigo-200 rounded-lg p-4 font-mono text-lg uppercase tracking-widest focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Paste or type answer key here..."></textarea>
+            <textarea id="answerKeyInput" rows="3" class="w-full bg-purple-950 border-4 border-purple-800 rounded-2xl p-6 font-mono text-2xl text-pink-300 uppercase tracking-[0.4em] focus:ring-4 focus:ring-pink-500 focus:border-pink-500 outline-none transition relative z-10 shadow-inner placeholder-purple-800" placeholder="TYPE ANSWERS HERE..."></textarea>
             
-            <div class="mt-4 flex justify-between items-center">
-                <span id="keyLengthCounter" class="text-sm font-medium text-indigo-600">0 / 0 answers entered</span>
-                <button onclick="checkAnswers()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition shadow-sm">
-                    Grade My Sheet
+            <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10">
+                <span id="keyLengthCounter" class="text-lg font-black text-purple-300 bg-purple-800/50 px-4 py-2 rounded-xl">0 answers entered</span>
+                <button onclick="checkAnswers()" class="bg-pink-500 text-white px-10 py-4 rounded-2xl font-black text-xl border-b-4 border-pink-700 active:border-b-0 active:translate-y-1 transition-all shadow-xl hover:bg-pink-400 w-full sm:w-auto">
+                    Reveal My Score! 🎉
                 </button>
             </div>
         </div>
 
-        <!-- Results Panel (Hidden until graded) -->
-        <div id="resultsPanel" class="bg-white rounded-xl shadow-sm p-8 mt-6 border border-gray-100 text-center hidden">
-            <h2 class="text-3xl font-bold text-gray-900 mb-2">Your Results</h2>
-            <div class="flex justify-center items-center gap-8 mt-6">
-                <div class="text-center">
-                    <p class="text-gray-500 text-sm font-medium uppercase tracking-wider">Score</p>
-                    <p class="text-4xl font-black text-blue-600" id="resultScore">0/0</p>
+        <!-- Results Panel -->
+        <div id="resultsPanel" class="bg-white rounded-[2rem] shadow-xl p-8 sm:p-10 mt-8 border-4 border-white hidden">
+            <h2 class="text-4xl font-black text-center text-purple-900 mb-10">Your Performance! 🌟</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+                <div class="bg-purple-50 p-6 rounded-3xl border-2 border-purple-100 text-center transform hover:scale-105 transition-transform shadow-sm">
+                    <p class="text-purple-400 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>🎯</span> Score</p>
+                    <p class="text-5xl font-black text-purple-600" id="resultScore">0/0</p>
                 </div>
-                <div class="w-px h-16 bg-gray-200"></div>
-                <div class="text-center">
-                    <p class="text-gray-500 text-sm font-medium uppercase tracking-wider">Percentage</p>
-                    <p class="text-4xl font-black text-green-600" id="resultPercentage">0%</p>
+                <div class="bg-green-50 p-6 rounded-3xl border-2 border-green-100 text-center transform hover:scale-105 transition-transform shadow-sm">
+                    <p class="text-green-500 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>📈</span> Accuracy</p>
+                    <p class="text-5xl font-black text-green-600" id="resultPercentage">0%</p>
                 </div>
-                <div class="w-px h-16 bg-gray-200"></div>
-                <div class="text-center">
-                    <p class="text-gray-500 text-sm font-medium uppercase tracking-wider">Unattempted</p>
-                    <p class="text-4xl font-black text-gray-600" id="resultSkipped">0</p>
+                <div class="bg-yellow-50 p-6 rounded-3xl border-2 border-yellow-100 text-center transform hover:scale-105 transition-transform shadow-sm">
+                    <p class="text-yellow-500 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>🤔</span> Guessed</p>
+                    <p class="text-5xl font-black text-yellow-500" id="resultFlagged">0</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-3xl border-2 border-slate-200 text-center transform hover:scale-105 transition-transform shadow-sm">
+                    <p class="text-slate-400 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>⏭️</span> Skipped</p>
+                    <p class="text-5xl font-black text-slate-500" id="resultSkipped">0</p>
                 </div>
             </div>
-            <div class="mt-8 flex justify-center gap-6 text-sm font-medium">
-                <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-green-500 inline-block"></span> Correct</div>
-                <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-red-500 inline-block"></span> Incorrect</div>
-                <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-green-100 border-2 border-green-500 inline-block"></span> Missed Correct Answer</div>
+
+            <div class="bg-gradient-to-r from-pink-50 to-purple-50 border-4 border-pink-100 rounded-3xl p-8 mb-8 shadow-sm">
+                <h3 class="text-pink-600 font-black text-xl mb-3 flex items-center gap-2">
+                    🧠 The Feynman Technique
+                </h3>
+                <p class="text-base text-purple-800 font-bold">Scroll up to your sheet. For every question marked in <span class="text-red-500 font-black bg-red-100 px-2 rounded">Red</span>, click the <strong>"Write Feynman Note"</strong> button. Explain the concept like you're teaching a beginner to fix the gap in your memory!</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-8 text-sm font-black text-purple-600 bg-purple-50 border-2 border-purple-100 p-5 rounded-2xl shadow-inner">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-green-500 shadow-md"></span> Correct</div>
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-red-500 shadow-md"></span> Incorrect</div>
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-green-100 border-4 border-green-500 shadow-sm"></span> Actual Answer</div>
             </div>
         </div>
 
+    </div>
+
+    <!-- Feynman Note Modal -->
+    <div id="feynmanModal" class="fixed inset-0 bg-purple-900/60 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border-4 border-pink-300">
+            <div class="bg-gradient-to-r from-pink-500 to-purple-500 p-6 text-white">
+                <h3 class="text-2xl font-black flex items-center gap-2"><span>📝</span> Feynman Reflection</h3>
+                <p class="text-pink-100 font-bold text-base mt-1">Question <span id="feynmanQNum" class="font-black text-xl bg-white/20 px-2 rounded-lg"></span></p>
+            </div>
+            <div class="p-8">
+                <p class="text-purple-700 text-base font-bold mb-4">
+                    The best way to learn is to teach! Explain why the actual answer is correct in the simplest words possible. What caused the mistake?
+                </p>
+                <textarea id="feynmanTextarea" rows="6" class="w-full bg-purple-50 border-4 border-purple-100 rounded-2xl p-5 text-purple-900 font-bold text-lg focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition placeholder-purple-300" placeholder="My thinking went wrong because... The actual concept is..."></textarea>
+            </div>
+            <div class="bg-purple-50 p-6 flex justify-end gap-4 border-t-2 border-purple-100">
+                <button onclick="closeFeynmanModal()" class="px-6 py-3 rounded-2xl font-black text-purple-500 hover:bg-purple-200 transition">Cancel</button>
+                <button onclick="saveFeynmanNote()" class="bg-pink-500 text-white px-6 py-3 rounded-2xl font-black border-b-4 border-pink-700 active:border-b-0 active:translate-y-1 transition-all shadow-md">Save Learning Note 🚀</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -174,12 +236,17 @@
         let state = {
             numQuestions: 50,
             optionsCount: 4,
-            userAnswers: [], // Array to store user's selected options (0, 1, 2, 3...)
-            correctAnswers: [], // Array to store actual correct options
-            mode: 'setup', // 'setup', 'solving', 'review'
+            userAnswers: [], // null or index (0,1,2,3)
+            flags: [],       // true if user marked it for review
+            feynmanNotes: [],// string explanations for wrong answers
+            correctAnswers: [], 
+            mode: 'setup', 
+            
+            // Pomodoro State
+            timeLeft: 25 * 60, // 25 mins in seconds
             timerInterval: null,
-            secondsElapsed: 0,
-            timerRunning: false
+            timerRunning: false,
+            currentQuestionForNote: null // used for modal
         };
 
         const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -190,14 +257,62 @@
         const checkingPanel = document.getElementById('checkingPanel');
         const resultsPanel = document.getElementById('resultsPanel');
         const modeTitle = document.getElementById('modeTitle');
+        const modeSubtitle = document.getElementById('modeSubtitle');
         const switchModeBtn = document.getElementById('switchModeBtn');
         const answerKeyInput = document.getElementById('answerKeyInput');
         const keyLengthCounter = document.getElementById('keyLengthCounter');
         const messageArea = document.getElementById('messageArea');
+        const feynmanModal = document.getElementById('feynmanModal');
+        const feynmanTextarea = document.getElementById('feynmanTextarea');
+
+        // --- Pomodoro Timer Logic ---
+        const pomodoroDisplay = document.getElementById('pomodoroDisplay');
+        const pomodoroBtn = document.getElementById('pomodoroBtn');
+
+        function setPomodoro(minutes) {
+            if (state.timerRunning) togglePomodoro(); // Pause current timer
+            state.timeLeft = minutes * 60;
+            updatePomodoroDisplay();
+        }
+
+        function togglePomodoro() {
+            if (state.timerRunning) {
+                // Pause
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+                pomodoroBtn.innerText = "RESUME";
+                pomodoroBtn.classList.replace('bg-pink-500', 'bg-purple-600');
+                pomodoroBtn.classList.replace('hover:bg-pink-400', 'hover:bg-purple-500');
+                pomodoroBtn.classList.replace('border-pink-700', 'border-purple-800');
+            } else {
+                // Start
+                if (state.timeLeft <= 0) setPomodoro(25); // Reset if it was at 0
+                state.timerInterval = setInterval(() => {
+                    state.timeLeft--;
+                    updatePomodoroDisplay();
+                    
+                    if (state.timeLeft <= 0) {
+                        clearInterval(state.timerInterval);
+                        state.timerRunning = false;
+                        pomodoroBtn.innerText = "DONE!";
+                        showMessage("Time's up! Take a moment to stretch or review. 🎉", "info");
+                    }
+                }, 1000);
+                state.timerRunning = true;
+                pomodoroBtn.innerText = "PAUSE";
+                pomodoroBtn.classList.replace('bg-purple-600', 'bg-pink-500');
+                pomodoroBtn.classList.replace('hover:bg-purple-500', 'hover:bg-pink-400');
+                pomodoroBtn.classList.replace('border-purple-800', 'border-pink-700');
+            }
+        }
+
+        function updatePomodoroDisplay() {
+            const mins = Math.floor(state.timeLeft / 60).toString().padStart(2, '0');
+            const secs = (state.timeLeft % 60).toString().padStart(2, '0');
+            pomodoroDisplay.innerText = `${mins}:${secs}`;
+        }
 
         // --- Core Functions ---
-
-        // 1. Initialize and Generate the OMR Sheet
         function generateSheet() {
             const numInput = parseInt(document.getElementById('numQuestions').value);
             const optInput = parseInt(document.getElementById('optionsCount').value);
@@ -207,39 +322,57 @@
                 return;
             }
 
-            // Update State
+            // Reset & Update State
             state.numQuestions = numInput;
             state.optionsCount = optInput;
             state.userAnswers = new Array(state.numQuestions).fill(null);
+            state.flags = new Array(state.numQuestions).fill(false);
+            state.feynmanNotes = new Array(state.numQuestions).fill("");
             state.mode = 'solving';
             
             // UI Updates
-            omrContainer.classList.remove('hidden');
-            omrContainer.classList.remove('mode-review');
+            omrContainer.classList.remove('hidden', 'mode-review');
             omrContainer.classList.add('mode-solving');
             checkingPanel.classList.add('hidden');
             resultsPanel.classList.add('hidden');
-            modeTitle.innerText = "Solving Mode";
+            modeTitle.innerText = "Solving Mode ✍️";
+            modeSubtitle.innerText = "Tip: Click the flag icon if you are guessing, so you can review it later.";
             switchModeBtn.classList.remove('hidden');
             hideMessage();
             
-            // Build the Grid HTML
+            // Build Grid
             let html = '';
             for (let i = 0; i < state.numQuestions; i++) {
                 html += `
-                    <div class="flex items-center gap-3 p-2 rounded hover:bg-gray-50 transition">
-                        <span class="font-bold text-gray-500 w-8 text-right">${i + 1}.</span>
+                    <div class="flex items-center gap-3 p-4 rounded-2xl hover:bg-white transition-all border-2 border-transparent hover:border-purple-200 hover:shadow-md group bg-purple-50/50" id="q-container-${i}">
+                        
+                        <!-- Flag Button -->
+                        <button onclick="toggleFlag(${i})" class="text-purple-300 hover:text-yellow-400 hover:scale-125 transition-transform" id="flag-${i}" title="Flag if unsure">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4a1 1 0 01-.8 1.6H6v6a1 1 0 11-2 0V6z" clip-rule="evenodd"></path></svg>
+                        </button>
+                        
+                        <span class="font-black text-purple-400 w-8 text-right text-lg">${i + 1}.</span>
+                        
                         <div class="flex gap-2">
                             ${generateBubbles(i, optInput)}
                         </div>
+
+                        <!-- Feynman Note Button (Hidden during solving) -->
+                        <button onclick="openFeynmanModal(${i})" id="feynman-btn-${i}" class="hidden ml-2 text-xs font-black bg-pink-100 text-pink-600 px-3 py-2 rounded-xl hover:bg-pink-200 hover:scale-105 transition-all border-b-2 border-pink-300 active:border-b-0 active:translate-y-px">
+                            Write Feynman Note
+                        </button>
                     </div>
                 `;
             }
             omrGrid.innerHTML = html;
             
-            // Reset Answer Key Input
             answerKeyInput.value = '';
             updateKeyCounter();
+            
+            // Auto-start pomodoro if not running
+            if (!state.timerRunning && state.timeLeft === 25*60) {
+                togglePomodoro();
+            }
         }
 
         function generateBubbles(qIndex, count) {
@@ -251,110 +384,114 @@
             return bubbles;
         }
 
-        // 2. Handle User Clicking a Bubble
+        function toggleFlag(qIndex) {
+            if (state.mode === 'review') return;
+            state.flags[qIndex] = !state.flags[qIndex];
+            const flagIcon = document.getElementById(`flag-${qIndex}`);
+            if (state.flags[qIndex]) {
+                flagIcon.classList.remove('text-purple-300');
+                flagIcon.classList.add('text-yellow-400');
+            } else {
+                flagIcon.classList.add('text-purple-300');
+                flagIcon.classList.remove('text-yellow-400');
+            }
+        }
+
         function handleBubbleClick(qIndex, optIndex) {
-            // Prevent changing answers if we are in review mode
             if (state.mode === 'review') return;
 
-            // Deselect previously selected bubble for this question
             const prevAnswer = state.userAnswers[qIndex];
             if (prevAnswer !== null) {
                 document.getElementById(`bubble-${qIndex}-${prevAnswer}`).classList.remove('selected');
             }
 
-            // If user clicked the same bubble, deselect it (allow blanking)
             if (prevAnswer === optIndex) {
-                state.userAnswers[qIndex] = null;
+                state.userAnswers[qIndex] = null; // Unselect
             } else {
-                // Select the new bubble
                 state.userAnswers[qIndex] = optIndex;
                 document.getElementById(`bubble-${qIndex}-${optIndex}`).classList.add('selected');
             }
         }
 
-        // 3. Switch from Solving to Checking
         function prepareChecking() {
-            // Pause timer if running
-            if (state.timerRunning) toggleTimer();
+            if (state.timerRunning) togglePomodoro(); // Auto-pause
 
-            state.mode = 'review'; // Prevent further clicks
+            state.mode = 'review';
             omrContainer.classList.remove('mode-solving');
             omrContainer.classList.add('mode-review');
             
             modeTitle.innerText = "Review Mode";
+            modeSubtitle.innerText = "Scroll down to enter your answer key and see your results.";
             switchModeBtn.classList.add('hidden');
             checkingPanel.classList.remove('hidden');
             
-            // Scroll to checking panel
             checkingPanel.scrollIntoView({ behavior: 'smooth' });
         }
 
-        // Listen for typing in the answer key box to update counter
         answerKeyInput.addEventListener('input', updateKeyCounter);
 
         function updateKeyCounter() {
             const rawText = answerKeyInput.value.toUpperCase();
-            // Remove everything except the valid letters
             const validLettersRegex = new RegExp(`[^${LETTERS.slice(0, state.optionsCount).join('')}]`, 'g');
             const cleanText = rawText.replace(validLettersRegex, '');
             
-            keyLengthCounter.innerText = `${cleanText.length} / ${state.numQuestions} answers entered`;
+            keyLengthCounter.innerText = `${cleanText.length} / ${state.numQuestions} answers`;
             
             if (cleanText.length > state.numQuestions) {
-                keyLengthCounter.classList.add('text-red-600');
-                keyLengthCounter.classList.remove('text-indigo-600');
+                keyLengthCounter.classList.add('text-red-400');
+                keyLengthCounter.classList.remove('text-purple-300');
             } else {
-                keyLengthCounter.classList.remove('text-red-600');
-                keyLengthCounter.classList.add('text-indigo-600');
+                keyLengthCounter.classList.remove('text-red-400');
+                keyLengthCounter.classList.add('text-purple-300');
             }
         }
 
-        // 4. Grade the Sheet
         function checkAnswers() {
             const rawText = answerKeyInput.value.toUpperCase();
             const validLettersRegex = new RegExp(`[^${LETTERS.slice(0, state.optionsCount).join('')}]`, 'g');
             const cleanText = rawText.replace(validLettersRegex, '');
 
             if (cleanText.length !== state.numQuestions) {
-                showMessage(`Warning: You entered ${cleanText.length} answers, but there are ${state.numQuestions} questions. Please provide exactly ${state.numQuestions} letters.`, 'error');
+                showMessage(`Oops! You entered ${cleanText.length} answers, but there are ${state.numQuestions} questions. Make sure the numbers match.`, 'error');
                 return;
             }
 
             hideMessage();
-            
-            // Parse string into array of indices (A=0, B=1, etc.)
             state.correctAnswers = cleanText.split('').map(char => LETTERS.indexOf(char));
 
             let score = 0;
             let skipped = 0;
+            let flaggedCount = state.flags.filter(f => f).length;
 
-            // Loop through all questions to apply styles and calculate score
             for (let i = 0; i < state.numQuestions; i++) {
                 const userAns = state.userAnswers[i];
                 const correctAns = state.correctAnswers[i];
+                const qContainer = document.getElementById(`q-container-${i}`);
 
-                // Remove base 'selected' class so we can apply color specific classes
+                // Highlight flagged questions gently
+                if (state.flags[i]) {
+                    qContainer.classList.add('bg-yellow-50', 'border-yellow-200', 'border-2');
+                }
+
                 if (userAns !== null) {
                     const userBubble = document.getElementById(`bubble-${i}-${userAns}`);
                     userBubble.classList.remove('selected');
 
                     if (userAns === correctAns) {
-                        // Correct
                         score++;
                         userBubble.classList.add('correct');
                     } else {
-                        // Incorrect
                         userBubble.classList.add('incorrect');
-                        // Highlight what the correct answer actually was
-                        const correctBubble = document.getElementById(`bubble-${i}-${correctAns}`);
-                        correctBubble.classList.add('missed-correct');
+                        document.getElementById(`bubble-${i}-${correctAns}`).classList.add('missed-correct');
+                        
+                        // Show Feynman Note button for wrong answers
+                        document.getElementById(`feynman-btn-${i}`).classList.remove('hidden');
                     }
                 } else {
-                    // Skipped
                     skipped++;
-                    // Still highlight the correct answer
-                    const correctBubble = document.getElementById(`bubble-${i}-${correctAns}`);
-                    correctBubble.classList.add('missed-correct');
+                    document.getElementById(`bubble-${i}-${correctAns}`).classList.add('missed-correct');
+                    // Show Feynman Note button for skipped answers too
+                    document.getElementById(`feynman-btn-${i}`).classList.remove('hidden');
                 }
             }
 
@@ -366,16 +503,55 @@
             const percentage = Math.round((score / state.numQuestions) * 100);
             document.getElementById('resultPercentage').innerText = `${percentage}%`;
             document.getElementById('resultSkipped').innerText = skipped;
+            document.getElementById('resultFlagged').innerText = flaggedCount;
 
             resultsPanel.scrollIntoView({ behavior: 'smooth' });
         }
 
-        // --- Utility Functions ---
+        // --- Feynman Technique Logic ---
+        
+        function openFeynmanModal(qIndex) {
+            state.currentQuestionForNote = qIndex;
+            document.getElementById('feynmanQNum').innerText = qIndex + 1;
+            feynmanTextarea.value = state.feynmanNotes[qIndex] || "";
+            feynmanModal.classList.remove('hidden');
+            feynmanModal.classList.add('flex');
+            feynmanTextarea.focus();
+        }
+
+        function closeFeynmanModal() {
+            feynmanModal.classList.add('hidden');
+            feynmanModal.classList.remove('flex');
+            state.currentQuestionForNote = null;
+        }
+
+        function saveFeynmanNote() {
+            if (state.currentQuestionForNote !== null) {
+                const note = feynmanTextarea.value.trim();
+                state.feynmanNotes[state.currentQuestionForNote] = note;
+                
+                // Visual feedback on the button
+                const btn = document.getElementById(`feynman-btn-${state.currentQuestionForNote}`);
+                if (note.length > 0) {
+                    btn.innerText = "Edit Feynman Note";
+                    btn.classList.replace('bg-pink-100', 'bg-green-100');
+                    btn.classList.replace('text-pink-600', 'text-green-600');
+                    btn.classList.replace('border-pink-300', 'border-green-300');
+                } else {
+                    btn.innerText = "Write Feynman Note";
+                    btn.classList.replace('bg-green-100', 'bg-pink-100');
+                    btn.classList.replace('text-green-600', 'text-pink-600');
+                    btn.classList.replace('border-green-300', 'border-pink-300');
+                }
+            }
+            closeFeynmanModal();
+        }
+
+        // --- Utility ---
 
         function resetApp() {
-            if (state.timerRunning) toggleTimer();
-            state.secondsElapsed = 0;
-            updateTimerDisplay();
+            if (state.timerRunning) togglePomodoro();
+            setPomodoro(25);
             
             omrContainer.classList.add('hidden');
             checkingPanel.classList.add('hidden');
@@ -386,56 +562,22 @@
             document.getElementById('optionsCount').value = 4;
             answerKeyInput.value = '';
             
-            // Scroll to top
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function showMessage(text, type) {
             messageArea.innerText = text;
-            messageArea.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-blue-100', 'text-blue-700');
+            messageArea.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'border-red-300', 'bg-purple-100', 'text-purple-700', 'border-purple-300');
             
             if (type === 'error') {
-                messageArea.classList.add('bg-red-100', 'text-red-700');
+                messageArea.classList.add('bg-red-100', 'text-red-700', 'border-red-300');
             } else {
-                messageArea.classList.add('bg-blue-100', 'text-blue-700');
+                messageArea.classList.add('bg-purple-100', 'text-purple-700', 'border-purple-300');
             }
         }
 
         function hideMessage() {
             messageArea.classList.add('hidden');
-        }
-
-        // --- Timer Logic ---
-        
-        const timerDisplay = document.getElementById('timerDisplay');
-        const timerBtn = document.getElementById('timerBtn');
-
-        function toggleTimer() {
-            if (state.timerRunning) {
-                // Pause
-                clearInterval(state.timerInterval);
-                state.timerRunning = false;
-                timerBtn.innerText = "Resume Timer";
-                timerBtn.classList.replace('bg-red-100', 'bg-blue-100');
-                timerBtn.classList.replace('text-red-700', 'text-blue-700');
-            } else {
-                // Start
-                state.timerInterval = setInterval(() => {
-                    state.secondsElapsed++;
-                    updateTimerDisplay();
-                }, 1000);
-                state.timerRunning = true;
-                timerBtn.innerText = "Pause Timer";
-                timerBtn.classList.replace('bg-blue-100', 'bg-red-100');
-                timerBtn.classList.replace('text-blue-700', 'text-red-700');
-            }
-        }
-
-        function updateTimerDisplay() {
-            const hrs = Math.floor(state.secondsElapsed / 3600).toString().padStart(2, '0');
-            const mins = Math.floor((state.secondsElapsed % 3600) / 60).toString().padStart(2, '0');
-            const secs = (state.secondsElapsed % 60).toString().padStart(2, '0');
-            timerDisplay.innerText = `${hrs}:${mins}:${secs}`;
         }
 
     </script>
