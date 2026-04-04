@@ -70,10 +70,17 @@
         }
 
         /* Fun Scrollbar */
-        textarea::-webkit-scrollbar { width: 10px; }
-        textarea::-webkit-scrollbar-track { background: #f3e8ff; border-radius: 8px; }
-        textarea::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 8px; border: 2px solid #f3e8ff; }
-        textarea::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+        textarea::-webkit-scrollbar, .custom-scrollbar::-webkit-scrollbar { width: 10px; }
+        textarea::-webkit-scrollbar-track, .custom-scrollbar::-webkit-scrollbar-track { background: #f3e8ff; border-radius: 8px; }
+        textarea::-webkit-scrollbar-thumb, .custom-scrollbar::-webkit-scrollbar-thumb { background: #d8b4fe; border-radius: 8px; border: 2px solid #f3e8ff; }
+        textarea::-webkit-scrollbar-thumb:hover, .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+
+        /* Hide Number Spinners on Input */
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
     </style>
 </head>
 <body class="text-slate-800 pb-12 selection:bg-pink-300">
@@ -88,14 +95,31 @@
                 <h1 class="text-4xl font-black tracking-tight mb-2 flex items-center gap-3">
                     <span>✨</span> Smart OMR Buddy
                 </h1>
-                <p class="text-purple-100 font-bold text-lg opacity-90">Practice, analyze, and learn with joy!</p>
+                <p class="text-purple-100 font-bold text-lg opacity-90">JEE Pattern: SCQ, MCQ & Integer Practice</p>
             </div>
             
             <!-- Pomodoro Timer Module -->
             <div class="bg-white p-5 rounded-[2rem] shadow-xl border-4 border-white flex flex-col items-center justify-center relative min-w-[280px]">
-                <div class="flex gap-2 mb-3 bg-purple-50 p-1.5 rounded-full border-2 border-purple-100">
-                    <button onclick="setPomodoro(25)" class="text-xs font-black px-4 py-2 rounded-full bg-white text-purple-600 shadow-sm hover:scale-105 transition" title="25m Focus">Focus</button>
-                    <button onclick="setPomodoro(5)" class="text-xs font-black px-4 py-2 rounded-full text-pink-500 hover:bg-white hover:shadow-sm hover:scale-105 transition" title="5m Break">Break</button>
+                <div class="flex gap-3 mb-4 w-full justify-center">
+                    <!-- Interactive Focus Controller -->
+                    <div class="flex flex-col items-center bg-purple-50 p-2 rounded-2xl border-b-4 border-2 border-purple-200 cursor-pointer active:border-b-2 active:translate-y-px hover:bg-purple-100 transition-all" onclick="if(!state.timerRunning) setPomodoro(parseInt(document.getElementById('focusTimeDisplay').innerText))" title="Click to set big timer to Focus mode">
+                        <span class="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1 flex items-center gap-1"><span>🧠</span> Focus</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="adjustTime('focus', -5); event.stopPropagation();" class="w-7 h-7 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center">-</button>
+                            <span id="focusTimeDisplay" class="font-black text-xl text-purple-700 w-8 text-center select-none">25</span>
+                            <button onclick="adjustTime('focus', 5); event.stopPropagation();" class="w-7 h-7 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Break Controller -->
+                    <div class="flex flex-col items-center bg-pink-50 p-2 rounded-2xl border-b-4 border-2 border-pink-200 cursor-pointer active:border-b-2 active:translate-y-px hover:bg-pink-100 transition-all" onclick="if(!state.timerRunning) setPomodoro(parseInt(document.getElementById('breakTimeDisplay').innerText))" title="Click to set big timer to Break mode">
+                        <span class="text-[10px] font-black text-pink-500 uppercase tracking-widest mb-1 flex items-center gap-1"><span>☕</span> Break</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="adjustTime('break', -1); event.stopPropagation();" class="w-7 h-7 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center">-</button>
+                            <span id="breakTimeDisplay" class="font-black text-xl text-pink-600 w-8 text-center select-none">5</span>
+                            <button onclick="adjustTime('break', 1); event.stopPropagation();" class="w-7 h-7 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center">+</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="font-mono text-5xl font-black text-purple-600 drop-shadow-sm" id="pomodoroDisplay">
@@ -110,24 +134,50 @@
         </header>
 
         <!-- Setup Panel -->
-        <div id="setupPanel" class="bg-white rounded-[2rem] shadow-lg p-8 mb-8 border-4 border-white flex flex-wrap items-end gap-6">
-            <div class="flex-1 min-w-[200px]">
-                <label for="numQuestions" class="block text-base font-black text-purple-800 mb-2">Total Questions</label>
-                <input type="number" id="numQuestions" value="50" min="1" max="200" class="w-full bg-purple-50 border-2 border-purple-200 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition font-bold text-purple-900 text-lg">
+        <div id="setupPanel" class="bg-white rounded-[2rem] shadow-lg p-6 sm:p-8 mb-8 border-4 border-white flex flex-col items-center gap-6">
+            
+            <h2 class="text-xl font-black text-purple-800 w-full text-center sm:text-left">🛠️ Build Your Exam Paper</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                <!-- Interactive SCQ Controller -->
+                <div class="flex flex-col items-center bg-purple-50 p-4 rounded-2xl border-b-4 border-2 border-purple-200 w-full">
+                    <span class="text-xs font-black text-purple-500 uppercase tracking-widest mb-3 flex items-center gap-1" title="Single Correct Questions"><span>⚪</span> SCQ (Single)</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="adjustQuestions('numSCQ', -1)" class="w-10 h-10 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-purple-100">-1</button>
+                        <input type="number" id="numSCQ" value="20" min="0" max="100" class="w-16 bg-white border-4 border-purple-200 rounded-xl text-center font-black text-2xl text-purple-700 outline-none focus:border-pink-400 py-1 shadow-inner">
+                        <button onclick="adjustQuestions('numSCQ', 1)" class="w-10 h-10 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-purple-100">+1</button>
+                    </div>
+                </div>
+
+                <!-- Interactive MCQ Controller -->
+                <div class="flex flex-col items-center bg-pink-50 p-4 rounded-2xl border-b-4 border-2 border-pink-200 w-full">
+                    <span class="text-xs font-black text-pink-500 uppercase tracking-widest mb-3 flex items-center gap-1" title="Multiple Correct Questions"><span>🟦</span> MCQ (Multiple)</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="adjustQuestions('numMCQ', -1)" class="w-10 h-10 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-pink-100">-1</button>
+                        <input type="number" id="numMCQ" value="10" min="0" max="100" class="w-16 bg-white border-4 border-pink-200 rounded-xl text-center font-black text-2xl text-pink-600 outline-none focus:border-purple-400 py-1 shadow-inner">
+                        <button onclick="adjustQuestions('numMCQ', 1)" class="w-10 h-10 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-pink-100">+1</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Integer Controller -->
+                <div class="flex flex-col items-center bg-blue-50 p-4 rounded-2xl border-b-4 border-2 border-blue-200 w-full">
+                    <span class="text-xs font-black text-blue-500 uppercase tracking-widest mb-3 flex items-center gap-1" title="Numerical / Integer Questions"><span>🔢</span> Integer Type</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="adjustQuestions('numInt', -1)" class="w-10 h-10 rounded-full bg-white text-blue-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-blue-100">-1</button>
+                        <input type="number" id="numInt" value="5" min="0" max="100" class="w-16 bg-white border-4 border-blue-200 rounded-xl text-center font-black text-2xl text-blue-700 outline-none focus:border-pink-400 py-1 shadow-inner">
+                        <button onclick="adjustQuestions('numInt', 1)" class="w-10 h-10 rounded-full bg-white text-blue-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-blue-100">+1</button>
+                    </div>
+                </div>
             </div>
-            <div class="flex-1 min-w-[200px]">
-                <label for="optionsCount" class="block text-base font-black text-purple-800 mb-2">Options</label>
-                <select id="optionsCount" class="w-full bg-purple-50 border-2 border-purple-200 rounded-2xl px-5 py-3 focus:ring-4 focus:ring-pink-200 focus:border-pink-400 outline-none transition font-bold text-purple-900 text-lg">
-                    <option value="4">4 Options (A-D)</option>
-                    <option value="5">5 Options (A-E)</option>
-                </select>
+
+            <div class="flex flex-col sm:flex-row gap-4 w-full mt-4 justify-center">
+                <button onclick="generateSheet()" class="bg-pink-500 text-white px-10 py-4 rounded-2xl font-black text-xl border-b-4 border-pink-700 active:border-b-0 active:translate-y-1 transition-all shadow-md">
+                    🚀 Let's Practice!
+                </button>
+                <button onclick="resetApp()" class="bg-purple-100 text-purple-700 px-8 py-4 rounded-2xl font-black text-lg border-b-4 border-purple-300 active:border-b-0 active:translate-y-1 transition-all hover:bg-purple-200">
+                    Reset Settings
+                </button>
             </div>
-            <button onclick="generateSheet()" class="bg-pink-500 text-white px-8 py-4 rounded-2xl font-black text-lg border-b-4 border-pink-700 active:border-b-0 active:translate-y-1 transition-all shadow-md w-full sm:w-auto">
-                🚀 Let's Practice!
-            </button>
-            <button onclick="resetApp()" class="bg-purple-100 text-purple-700 px-6 py-4 rounded-2xl font-black text-lg border-b-4 border-purple-300 active:border-b-0 active:translate-y-1 transition-all w-full sm:w-auto hover:bg-purple-200">
-                Reset
-            </button>
         </div>
 
         <div id="messageArea" class="hidden mb-8 p-4 rounded-2xl text-base font-black border-2"></div>
@@ -153,19 +203,24 @@
 
         </div>
 
-        <!-- Checking Input Panel -->
+        <!-- Checking Input Panel (Upgraded Rapid Entry Mode) -->
         <div id="checkingPanel" class="bg-purple-900 rounded-[2rem] shadow-2xl p-8 sm:p-10 mt-8 hidden text-white border-4 border-purple-700 relative overflow-hidden">
             <!-- Decorative circle -->
-            <div class="absolute -top-10 -right-10 w-40 h-40 bg-pink-500 rounded-full opacity-20 blur-2xl"></div>
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-pink-500 rounded-full opacity-20 blur-2xl pointer-events-none"></div>
             
-            <h3 class="text-2xl font-black mb-2 relative z-10">⚡ Fast Answer Grading</h3>
-            <p class="text-purple-200 text-base font-bold mb-6 relative z-10">
-                Type your book's answer key continuously (e.g., <span class="bg-purple-800 px-2 py-1 rounded-lg border border-purple-600 shadow-inner">ABCDA</span>).
+            <h3 class="text-2xl font-black mb-2 relative z-10 flex items-center gap-2"><span>⌨️</span> Rapid Typewriter Mode</h3>
+            <p class="text-purple-200 text-sm font-bold mb-6 relative z-10">
+                Keep your eyes on your book! Answers are grouped in 5s. 
+                <br><span class="text-pink-300">Magic:</span> For Single Choice (SCQ), just type A, B, C, or D and it will automatically jump to the next box! Use ⬆️ ⬇️ arrows to navigate.
             </p>
-            <textarea id="answerKeyInput" rows="3" class="w-full bg-purple-950 border-4 border-purple-800 rounded-2xl p-6 font-mono text-2xl text-pink-300 uppercase tracking-[0.4em] focus:ring-4 focus:ring-pink-500 focus:border-pink-500 outline-none transition relative z-10 shadow-inner placeholder-purple-800" placeholder="TYPE ANSWERS HERE..."></textarea>
             
-            <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10">
-                <span id="keyLengthCounter" class="text-lg font-black text-purple-300 bg-purple-800/50 px-4 py-2 rounded-xl">0 answers entered</span>
+            <!-- Rapid Answer Key Grid -->
+            <div id="rapidKeyGrid" class="max-h-[55vh] overflow-y-auto p-2 sm:p-4 bg-purple-950/80 rounded-2xl border-2 border-purple-800 mb-6 relative z-10 custom-scrollbar shadow-inner">
+                <!-- Javascript will populate chunks of 5 here -->
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10">
+                <span id="keyLengthCounter" class="text-lg font-black text-pink-400 bg-purple-800/50 px-4 py-2 rounded-xl">0 / 0 answers entered</span>
                 <button onclick="checkAnswers()" class="bg-pink-500 text-white px-10 py-4 rounded-2xl font-black text-xl border-b-4 border-pink-700 active:border-b-0 active:translate-y-1 transition-all shadow-xl hover:bg-pink-400 w-full sm:w-auto">
                     Reveal My Score! 🎉
                 </button>
@@ -234,11 +289,13 @@
     <script>
         // --- Application State ---
         let state = {
-            numQuestions: 50,
-            optionsCount: 4,
-            userAnswers: [], // null or index (0,1,2,3)
-            flags: [],       // true if user marked it for review
-            feynmanNotes: [],// string explanations for wrong answers
+            numSCQ: 20,
+            numMCQ: 10,
+            numInt: 5,
+            totalQuestions: 0,
+            userAnswers: [], // Array to hold string (SCQ), array (MCQ), or number (INT)
+            flags: [],       
+            feynmanNotes: [],
             correctAnswers: [], 
             mode: 'setup', 
             
@@ -246,10 +303,10 @@
             timeLeft: 25 * 60, // 25 mins in seconds
             timerInterval: null,
             timerRunning: false,
-            currentQuestionForNote: null // used for modal
+            currentQuestionForNote: null 
         };
 
-        const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+        const LETTERS = ['A', 'B', 'C', 'D']; // Locked to 4 options for JEE
 
         // --- DOM Elements ---
         const omrContainer = document.getElementById('omrContainer');
@@ -259,25 +316,37 @@
         const modeTitle = document.getElementById('modeTitle');
         const modeSubtitle = document.getElementById('modeSubtitle');
         const switchModeBtn = document.getElementById('switchModeBtn');
-        const answerKeyInput = document.getElementById('answerKeyInput');
         const keyLengthCounter = document.getElementById('keyLengthCounter');
         const messageArea = document.getElementById('messageArea');
         const feynmanModal = document.getElementById('feynmanModal');
         const feynmanTextarea = document.getElementById('feynmanTextarea');
-
-        // --- Pomodoro Timer Logic ---
         const pomodoroDisplay = document.getElementById('pomodoroDisplay');
         const pomodoroBtn = document.getElementById('pomodoroBtn');
 
+        // --- Pomodoro Timer Logic ---
+        function adjustTime(type, change) {
+            const displayElement = document.getElementById(type + 'TimeDisplay');
+            let currentVal = parseInt(displayElement.innerText);
+            let newVal = currentVal + change;
+
+            if (type === 'focus' && (newVal < 5 || newVal > 180)) return;
+            if (type === 'break' && (newVal < 1 || newVal > 30)) return;
+
+            displayElement.innerText = newVal;
+
+            if (!state.timerRunning) {
+                setPomodoro(newVal);
+            }
+        }
+
         function setPomodoro(minutes) {
-            if (state.timerRunning) togglePomodoro(); // Pause current timer
+            if (state.timerRunning) togglePomodoro();
             state.timeLeft = minutes * 60;
             updatePomodoroDisplay();
         }
 
         function togglePomodoro() {
             if (state.timerRunning) {
-                // Pause
                 clearInterval(state.timerInterval);
                 state.timerRunning = false;
                 pomodoroBtn.innerText = "RESUME";
@@ -285,8 +354,10 @@
                 pomodoroBtn.classList.replace('hover:bg-pink-400', 'hover:bg-purple-500');
                 pomodoroBtn.classList.replace('border-pink-700', 'border-purple-800');
             } else {
-                // Start
-                if (state.timeLeft <= 0) setPomodoro(25); // Reset if it was at 0
+                if (state.timeLeft <= 0) {
+                    let focusMins = parseInt(document.getElementById('focusTimeDisplay').innerText) || 25;
+                    setPomodoro(focusMins); 
+                }
                 state.timerInterval = setInterval(() => {
                     state.timeLeft--;
                     updatePomodoroDisplay();
@@ -312,41 +383,73 @@
             pomodoroDisplay.innerText = `${mins}:${secs}`;
         }
 
+        // --- Interactive Setup Logic ---
+        function adjustQuestions(id, change) {
+            let input = document.getElementById(id);
+            let val = parseInt(input.value);
+            if (isNaN(val)) val = 0; 
+            
+            val += change;
+            
+            if (val < 0) val = 0;
+            if (val > 100) val = 100;
+            
+            input.value = val;
+        }
+
         // --- Core Functions ---
         function generateSheet() {
-            const numInput = parseInt(document.getElementById('numQuestions').value);
-            const optInput = parseInt(document.getElementById('optionsCount').value);
+            const scq = parseInt(document.getElementById('numSCQ').value) || 0;
+            const mcq = parseInt(document.getElementById('numMCQ').value) || 0;
+            const intQ = parseInt(document.getElementById('numInt').value) || 0;
             
-            if (isNaN(numInput) || numInput < 1 || numInput > 500) {
-                showMessage('Please enter a valid number of questions (1-500).', 'error');
+            const total = scq + mcq + intQ;
+
+            if (total < 1 || total > 300) {
+                showMessage('Please select between 1 and 300 total questions.', 'error');
                 return;
             }
 
-            // Reset & Update State
-            state.numQuestions = numInput;
-            state.optionsCount = optInput;
-            state.userAnswers = new Array(state.numQuestions).fill(null);
-            state.flags = new Array(state.numQuestions).fill(false);
-            state.feynmanNotes = new Array(state.numQuestions).fill("");
+            state.numSCQ = scq;
+            state.numMCQ = mcq;
+            state.numInt = intQ;
+            state.totalQuestions = total;
+            
+            state.userAnswers = new Array(total).fill(null);
+            state.flags = new Array(total).fill(false);
+            state.feynmanNotes = new Array(total).fill("");
+            state.correctAnswers = new Array(total).fill(null); 
             state.mode = 'solving';
             
-            // UI Updates
             omrContainer.classList.remove('hidden', 'mode-review');
             omrContainer.classList.add('mode-solving');
             checkingPanel.classList.add('hidden');
             resultsPanel.classList.add('hidden');
             modeTitle.innerText = "Solving Mode ✍️";
-            modeSubtitle.innerText = "Tip: Click the flag icon if you are guessing, so you can review it later.";
+            modeSubtitle.innerText = `Paper Structure: ${scq} SCQ | ${mcq} MCQ | ${intQ} Integer`;
             switchModeBtn.classList.remove('hidden');
             hideMessage();
             
-            // Build Grid
             let html = '';
-            for (let i = 0; i < state.numQuestions; i++) {
+            for (let i = 0; i < total; i++) {
+                let qType = '';
+                let typeLabel = '';
+                if (i < scq) {
+                    qType = 'SCQ';
+                    typeLabel = '<span class="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-purple-200">SCQ</span>';
+                } else if (i < scq + mcq) {
+                    qType = 'MCQ';
+                    typeLabel = '<span class="text-[10px] bg-pink-100 text-pink-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-pink-200">MCQ</span>';
+                } else {
+                    qType = 'INT';
+                    typeLabel = '<span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-blue-200">INT</span>';
+                }
+
                 html += `
-                    <div class="flex items-center gap-3 p-4 rounded-2xl hover:bg-white transition-all border-2 border-transparent hover:border-purple-200 hover:shadow-md group bg-purple-50/50" id="q-container-${i}">
+                    <div class="flex items-center gap-3 p-4 pt-5 rounded-2xl hover:bg-white transition-all border-2 border-transparent hover:border-purple-200 hover:shadow-md group bg-purple-50/50 relative" id="q-container-${i}">
                         
-                        <!-- Flag Button -->
+                        ${typeLabel}
+
                         <button onclick="toggleFlag(${i})" class="text-purple-300 hover:text-yellow-400 hover:scale-125 transition-transform" id="flag-${i}" title="Flag if unsure">
                             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4a1 1 0 01-.8 1.6H6v6a1 1 0 11-2 0V6z" clip-rule="evenodd"></path></svg>
                         </button>
@@ -354,34 +457,78 @@
                         <span class="font-black text-purple-400 w-8 text-right text-lg">${i + 1}.</span>
                         
                         <div class="flex gap-2">
-                            ${generateBubbles(i, optInput)}
+                            ${generateInput(i, qType)}
                         </div>
 
-                        <!-- Feynman Note Button (Hidden during solving) -->
                         <button onclick="openFeynmanModal(${i})" id="feynman-btn-${i}" class="hidden ml-2 text-xs font-black bg-pink-100 text-pink-600 px-3 py-2 rounded-xl hover:bg-pink-200 hover:scale-105 transition-all border-b-2 border-pink-300 active:border-b-0 active:translate-y-px">
-                            Write Feynman Note
+                            Write Note
                         </button>
                     </div>
                 `;
             }
             omrGrid.innerHTML = html;
             
-            answerKeyInput.value = '';
             updateKeyCounter();
             
-            // Auto-start pomodoro if not running
-            if (!state.timerRunning && state.timeLeft === 25*60) {
+            let focusMins = parseInt(document.getElementById('focusTimeDisplay').innerText) || 25;
+            if (!state.timerRunning && state.timeLeft === focusMins*60) {
                 togglePomodoro();
             }
         }
 
-        function generateBubbles(qIndex, count) {
-            let bubbles = '';
-            for (let optIndex = 0; optIndex < count; optIndex++) {
-                const letter = LETTERS[optIndex];
-                bubbles += `<div class="omr-bubble" id="bubble-${qIndex}-${optIndex}" onclick="handleBubbleClick(${qIndex}, ${optIndex})">${letter}</div>`;
+        function generateInput(qIndex, qType) {
+            let inputHtml = '';
+            if (qType === 'SCQ') {
+                for (let i = 0; i < 4; i++) {
+                    const letter = LETTERS[i];
+                    inputHtml += `<div class="omr-bubble" id="bubble-${qIndex}-${letter}" onclick="handleBubbleClick(${qIndex}, '${letter}', 'SCQ')">${letter}</div>`;
+                }
+            } else if (qType === 'MCQ') {
+                for (let i = 0; i < 4; i++) {
+                    const letter = LETTERS[i];
+                    inputHtml += `<div class="omr-bubble !rounded-lg" id="bubble-${qIndex}-${letter}" onclick="handleBubbleClick(${qIndex}, '${letter}', 'MCQ')">${letter}</div>`;
+                }
+            } else if (qType === 'INT') {
+                inputHtml += `<input type="number" step="any" id="int-input-${qIndex}" oninput="handleIntInput(${qIndex}, this.value)" class="w-32 bg-white border-2 border-blue-200 rounded-xl px-4 py-1.5 text-center font-black text-blue-700 outline-none focus:border-blue-500 shadow-inner" placeholder="Value">`;
             }
-            return bubbles;
+            return inputHtml;
+        }
+
+        function handleBubbleClick(qIndex, letter, qType) {
+            if (state.mode === 'review') return;
+
+            if (qType === 'SCQ') {
+                const prevAnswer = state.userAnswers[qIndex];
+                if (prevAnswer) {
+                    document.getElementById(`bubble-${qIndex}-${prevAnswer}`).classList.remove('selected');
+                }
+
+                if (prevAnswer === letter) {
+                    state.userAnswers[qIndex] = null; 
+                } else {
+                    state.userAnswers[qIndex] = letter;
+                    document.getElementById(`bubble-${qIndex}-${letter}`).classList.add('selected');
+                }
+            } 
+            else if (qType === 'MCQ') {
+                let ansArray = state.userAnswers[qIndex] || [];
+                const bubble = document.getElementById(`bubble-${qIndex}-${letter}`);
+                
+                if (ansArray.includes(letter)) {
+                    ansArray = ansArray.filter(l => l !== letter);
+                    bubble.classList.remove('selected');
+                } else {
+                    ansArray.push(letter);
+                    bubble.classList.add('selected');
+                }
+                
+                state.userAnswers[qIndex] = ansArray.length > 0 ? ansArray : null;
+            }
+        }
+
+        function handleIntInput(qIndex, value) {
+            if (state.mode === 'review') return;
+            state.userAnswers[qIndex] = value.trim() !== '' ? value.trim() : null;
         }
 
         function toggleFlag(qIndex) {
@@ -397,110 +544,238 @@
             }
         }
 
-        function handleBubbleClick(qIndex, optIndex) {
-            if (state.mode === 'review') return;
-
-            const prevAnswer = state.userAnswers[qIndex];
-            if (prevAnswer !== null) {
-                document.getElementById(`bubble-${qIndex}-${prevAnswer}`).classList.remove('selected');
-            }
-
-            if (prevAnswer === optIndex) {
-                state.userAnswers[qIndex] = null; // Unselect
-            } else {
-                state.userAnswers[qIndex] = optIndex;
-                document.getElementById(`bubble-${qIndex}-${optIndex}`).classList.add('selected');
-            }
-        }
-
         function prepareChecking() {
-            if (state.timerRunning) togglePomodoro(); // Auto-pause
+            if (state.timerRunning) togglePomodoro(); 
 
             state.mode = 'review';
             omrContainer.classList.remove('mode-solving');
             omrContainer.classList.add('mode-review');
             
             modeTitle.innerText = "Review Mode";
-            modeSubtitle.innerText = "Scroll down to enter your answer key and see your results.";
+            modeSubtitle.innerText = "Scroll down to quickly type your answer key.";
             switchModeBtn.classList.add('hidden');
             checkingPanel.classList.remove('hidden');
             
+            // Build Rapid Keyboard Entry Grid
+            // Creates a CSS grid that holds chunks of 5 questions each to match printed books
+            let keyHtml = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">';
+            
+            for (let chunk = 0; chunk < state.totalQuestions; chunk += 5) {
+                keyHtml += `<div class="bg-purple-800/40 p-3 sm:p-4 rounded-2xl border border-purple-600/50 shadow-sm flex flex-col gap-2 relative">`;
+                
+                for (let i = chunk; i < chunk + 5 && i < state.totalQuestions; i++) {
+                    let qType = i < state.numSCQ ? 'SCQ' : (i < state.numSCQ + state.numMCQ ? 'MCQ' : 'INT');
+                    let placeholderText = qType;
+                    
+                    keyHtml += `
+                        <div class="flex items-center gap-2 group">
+                            <span class="text-pink-300 font-bold w-6 sm:w-8 text-right text-sm group-focus-within:text-white transition-colors">${i+1}.</span>
+                            <input type="${qType === 'INT' ? 'number' : 'text'}" 
+                                   id="key-input-${i}"
+                                   class="w-full bg-purple-900 border-2 border-purple-600 rounded-xl px-2 py-1.5 sm:py-2 text-center font-black text-white focus:border-pink-400 focus:bg-purple-800 focus:shadow-[0_0_15px_rgba(244,114,182,0.5)] outline-none transition uppercase"
+                                   oninput="handleRapidInput(event, ${i}, '${qType}')"
+                                   onkeydown="handleRapidNav(event, ${i})"
+                                   placeholder="${placeholderText}">
+                        </div>
+                    `;
+                }
+                keyHtml += `</div>`;
+            }
+            keyHtml += '</div>';
+
+            document.getElementById('rapidKeyGrid').innerHTML = keyHtml;
+            updateKeyCounter();
+            
             checkingPanel.scrollIntoView({ behavior: 'smooth' });
+            
+            // Auto focus the very first input box to save a click
+            setTimeout(() => {
+                const firstInput = document.getElementById('key-input-0');
+                if (firstInput) firstInput.focus();
+            }, 100);
         }
 
-        answerKeyInput.addEventListener('input', updateKeyCounter);
+        // --- RAPID TYPEWRITER LOGIC ---
+        function handleRapidInput(e, index, type) {
+            let val = e.target.value.toUpperCase();
+            
+            if(type === 'SCQ') {
+                // Filter strictly to A, B, C, D and keep only 1 letter
+                val = val.replace(/[^A-D]/g, '').substring(0,1);
+                e.target.value = val;
+                state.correctAnswers[index] = val || null;
+                
+                // Magical Auto-Advance!
+                if(val) {
+                    let next = document.getElementById(`key-input-${index+1}`);
+                    if(next) next.focus();
+                }
+            } 
+            else if(type === 'MCQ') {
+                // Filter to A, B, C, D but allow multiple
+                val = val.replace(/[^A-D]/g, '');
+                // Remove duplicates smartly (e.g. "AAB" -> "AB")
+                val = [...new Set(val.split(''))].join('');
+                e.target.value = val;
+                state.correctAnswers[index] = val.length ? val.split('') : null;
+                // No auto-advance here because they might want to type "AC". They will press Enter to advance.
+            } 
+            else if(type === 'INT') {
+                state.correctAnswers[index] = val || null;
+                // Native number input, user presses Enter to advance
+            }
+            
+            updateKeyCounter();
+        }
+
+        function handleRapidNav(e, index) {
+            // Allow user to use Enter or Arrow Down to jump to the next box manually
+            if(e.key === 'Enter' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                let next = document.getElementById(`key-input-${index+1}`);
+                if(next) next.focus();
+            } 
+            // Allow them to quickly fix a mistake by hitting Arrow Up
+            else if(e.key === 'ArrowUp') {
+                e.preventDefault();
+                let prev = document.getElementById(`key-input-${index-1}`);
+                if(prev) prev.focus();
+            }
+        }
 
         function updateKeyCounter() {
-            const rawText = answerKeyInput.value.toUpperCase();
-            const validLettersRegex = new RegExp(`[^${LETTERS.slice(0, state.optionsCount).join('')}]`, 'g');
-            const cleanText = rawText.replace(validLettersRegex, '');
+            let filledCount = 0;
+            for(let i=0; i<state.totalQuestions; i++) {
+                if(state.correctAnswers[i] !== null && !(Array.isArray(state.correctAnswers[i]) && state.correctAnswers[i].length === 0)) {
+                    filledCount++;
+                }
+            }
             
-            keyLengthCounter.innerText = `${cleanText.length} / ${state.numQuestions} answers`;
+            const counterElement = document.getElementById('keyLengthCounter');
+            counterElement.innerText = `${filledCount} / ${state.totalQuestions} answers entered`;
             
-            if (cleanText.length > state.numQuestions) {
-                keyLengthCounter.classList.add('text-red-400');
-                keyLengthCounter.classList.remove('text-purple-300');
+            if (filledCount !== state.totalQuestions) {
+                counterElement.classList.add('text-pink-400');
+                counterElement.classList.remove('text-green-400');
             } else {
-                keyLengthCounter.classList.remove('text-red-400');
-                keyLengthCounter.classList.add('text-purple-300');
+                counterElement.classList.remove('text-pink-400');
+                counterElement.classList.add('text-green-400');
             }
         }
 
         function checkAnswers() {
-            const rawText = answerKeyInput.value.toUpperCase();
-            const validLettersRegex = new RegExp(`[^${LETTERS.slice(0, state.optionsCount).join('')}]`, 'g');
-            const cleanText = rawText.replace(validLettersRegex, '');
-
-            if (cleanText.length !== state.numQuestions) {
-                showMessage(`Oops! You entered ${cleanText.length} answers, but there are ${state.numQuestions} questions. Make sure the numbers match.`, 'error');
+            const missingKeys = [];
+            for(let i=0; i<state.totalQuestions; i++) {
+                if(state.correctAnswers[i] === null || (Array.isArray(state.correctAnswers[i]) && state.correctAnswers[i].length === 0)) {
+                    missingKeys.push(i+1);
+                }
+            }
+            
+            if (missingKeys.length > 0) {
+                showMessage(`Oops! You forgot to enter the answer key for questions: ${missingKeys.join(', ')}`, 'error');
                 return;
             }
 
             hideMessage();
-            state.correctAnswers = cleanText.split('').map(char => LETTERS.indexOf(char));
 
             let score = 0;
             let skipped = 0;
             let flaggedCount = state.flags.filter(f => f).length;
 
-            for (let i = 0; i < state.numQuestions; i++) {
+            for (let i = 0; i < state.totalQuestions; i++) {
                 const userAns = state.userAnswers[i];
-                const correctAns = state.correctAnswers[i];
+                let correctAns = state.correctAnswers[i]; 
                 const qContainer = document.getElementById(`q-container-${i}`);
+                
+                let isCorrect = false;
+                let qType = i < state.numSCQ ? 'SCQ' : (i < state.numSCQ + state.numMCQ ? 'MCQ' : 'INT');
 
-                // Highlight flagged questions gently
+                if (qType === 'SCQ') {
+                    if (userAns !== null && userAns === correctAns) isCorrect = true;
+                } else if (qType === 'MCQ') {
+                    if (userAns !== null) {
+                        const userStr = [...userAns].sort().join('');
+                        const correctStr = [...correctAns].sort().join('');
+                        if (userStr === correctStr) isCorrect = true;
+                    }
+                } else if (qType === 'INT') {
+                    if (userAns !== null) {
+                        if (parseFloat(userAns) === parseFloat(correctAns)) isCorrect = true;
+                    }
+                }
+
                 if (state.flags[i]) {
                     qContainer.classList.add('bg-yellow-50', 'border-yellow-200', 'border-2');
                 }
 
                 if (userAns !== null) {
-                    const userBubble = document.getElementById(`bubble-${i}-${userAns}`);
-                    userBubble.classList.remove('selected');
-
-                    if (userAns === correctAns) {
+                    if (isCorrect) {
                         score++;
-                        userBubble.classList.add('correct');
+                        if (qType === 'INT') {
+                            document.getElementById(`int-input-${i}`).classList.add('bg-green-100', 'text-green-800', 'border-green-500');
+                        } else {
+                            if(qType === 'SCQ') document.getElementById(`bubble-${i}-${userAns}`).classList.add('correct');
+                            if(qType === 'MCQ') userAns.forEach(l => document.getElementById(`bubble-${i}-${l}`).classList.add('correct'));
+                        }
                     } else {
-                        userBubble.classList.add('incorrect');
-                        document.getElementById(`bubble-${i}-${correctAns}`).classList.add('missed-correct');
-                        
-                        // Show Feynman Note button for wrong answers
                         document.getElementById(`feynman-btn-${i}`).classList.remove('hidden');
+                        
+                        if (qType === 'INT') {
+                            const input = document.getElementById(`int-input-${i}`);
+                            input.classList.add('bg-red-100', 'text-red-800', 'border-red-500', 'line-through');
+                            input.outerHTML += `<span class="ml-2 font-black text-green-600 bg-green-100 px-3 py-1.5 rounded-xl border-2 border-green-400 shadow-sm">Ans: ${correctAns}</span>`;
+                        } else if (qType === 'SCQ') {
+                            document.getElementById(`bubble-${i}-${userAns}`).classList.add('incorrect');
+                            const b = document.getElementById(`bubble-${i}-${correctAns}`);
+                            if(b) b.classList.add('missed-correct');
+                        } else if (qType === 'MCQ') {
+                            const correctLetters = correctAns; 
+                            
+                            userAns.forEach(l => {
+                                const b = document.getElementById(`bubble-${i}-${l}`);
+                                if (correctLetters.includes(l)) {
+                                    b.classList.add('correct'); 
+                                } else {
+                                    b.classList.add('incorrect'); 
+                                }
+                            });
+                            
+                            correctLetters.forEach(l => {
+                                if (!userAns.includes(l)) {
+                                    const b = document.getElementById(`bubble-${i}-${l}`);
+                                    if(b) b.classList.add('missed-correct');
+                                }
+                            });
+                        }
                     }
                 } else {
                     skipped++;
-                    document.getElementById(`bubble-${i}-${correctAns}`).classList.add('missed-correct');
-                    // Show Feynman Note button for skipped answers too
                     document.getElementById(`feynman-btn-${i}`).classList.remove('hidden');
+                    
+                    if (qType === 'INT') {
+                        const input = document.getElementById(`int-input-${i}`);
+                        input.disabled = true;
+                        input.outerHTML += `<span class="ml-2 font-black text-green-600 bg-green-100 px-3 py-1.5 rounded-xl border-2 border-green-400 shadow-sm">Ans: ${correctAns}</span>`;
+                    } else {
+                        const correctLetters = qType === 'SCQ' ? [correctAns] : correctAns; 
+                        correctLetters.forEach(l => {
+                            const b = document.getElementById(`bubble-${i}-${l}`);
+                            if(b) b.classList.add('missed-correct');
+                        });
+                    }
+                }
+                
+                if(qType === 'INT') {
+                    const el = document.getElementById(`int-input-${i}`);
+                    if(el) el.disabled = true;
                 }
             }
 
-            // Show Results
             checkingPanel.classList.add('hidden');
             resultsPanel.classList.remove('hidden');
             
-            document.getElementById('resultScore').innerText = `${score}/${state.numQuestions}`;
-            const percentage = Math.round((score / state.numQuestions) * 100);
+            document.getElementById('resultScore').innerText = `${score}/${state.totalQuestions}`;
+            const percentage = Math.round((score / state.totalQuestions) * 100);
             document.getElementById('resultPercentage').innerText = `${percentage}%`;
             document.getElementById('resultSkipped').innerText = skipped;
             document.getElementById('resultFlagged').innerText = flaggedCount;
@@ -509,7 +784,6 @@
         }
 
         // --- Feynman Technique Logic ---
-        
         function openFeynmanModal(qIndex) {
             state.currentQuestionForNote = qIndex;
             document.getElementById('feynmanQNum').innerText = qIndex + 1;
@@ -530,15 +804,14 @@
                 const note = feynmanTextarea.value.trim();
                 state.feynmanNotes[state.currentQuestionForNote] = note;
                 
-                // Visual feedback on the button
                 const btn = document.getElementById(`feynman-btn-${state.currentQuestionForNote}`);
                 if (note.length > 0) {
-                    btn.innerText = "Edit Feynman Note";
+                    btn.innerText = "Edit Note";
                     btn.classList.replace('bg-pink-100', 'bg-green-100');
                     btn.classList.replace('text-pink-600', 'text-green-600');
                     btn.classList.replace('border-pink-300', 'border-green-300');
                 } else {
-                    btn.innerText = "Write Feynman Note";
+                    btn.innerText = "Write Note";
                     btn.classList.replace('bg-green-100', 'bg-pink-100');
                     btn.classList.replace('text-green-600', 'text-pink-600');
                     btn.classList.replace('border-green-300', 'border-pink-300');
@@ -547,20 +820,19 @@
             closeFeynmanModal();
         }
 
-        // --- Utility ---
-
         function resetApp() {
             if (state.timerRunning) togglePomodoro();
-            setPomodoro(25);
+            let focusMins = parseInt(document.getElementById('focusTimeDisplay').innerText) || 25;
+            setPomodoro(focusMins);
             
             omrContainer.classList.add('hidden');
             checkingPanel.classList.add('hidden');
             resultsPanel.classList.add('hidden');
             hideMessage();
             
-            document.getElementById('numQuestions').value = 50;
-            document.getElementById('optionsCount').value = 4;
-            answerKeyInput.value = '';
+            document.getElementById('numSCQ').value = 20;
+            document.getElementById('numMCQ').value = 10;
+            document.getElementById('numInt').value = 5;
             
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -579,7 +851,6 @@
         function hideMessage() {
             messageArea.classList.add('hidden');
         }
-
     </script>
 </body>
 </html>
