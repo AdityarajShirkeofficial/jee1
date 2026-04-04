@@ -210,8 +210,9 @@
             
             <h3 class="text-2xl font-black mb-2 relative z-10 flex items-center gap-2"><span>⌨️</span> Rapid Typewriter Mode</h3>
             <p class="text-purple-200 text-sm font-bold mb-6 relative z-10">
-                Keep your eyes on your book! Answers are grouped in 5s. 
-                <br><span class="text-pink-300">Magic:</span> For Single Choice (SCQ), just type A, B, C, or D and it will automatically jump to the next box! Use ⬆️ ⬇️ arrows to navigate.
+                Keep your eyes on your book! Answers are grouped in 5s. <br>
+                <span class="text-yellow-300">💡 Tip: Only enter the answer key for the questions you want to check. Blank ones are ignored!</span><br>
+                <span class="text-pink-300">Magic:</span> For Single Choice (SCQ), just type A, B, C, or D and it will automatically jump to the next box! Use ⬆️ ⬇️ arrows to navigate.
             </p>
             
             <!-- Rapid Answer Key Grid -->
@@ -654,25 +655,21 @@
             const counterElement = document.getElementById('keyLengthCounter');
             counterElement.innerText = `${filledCount} / ${state.totalQuestions} answers entered`;
             
-            if (filledCount !== state.totalQuestions) {
-                counterElement.classList.add('text-pink-400');
-                counterElement.classList.remove('text-green-400');
-            } else {
-                counterElement.classList.remove('text-pink-400');
-                counterElement.classList.add('text-green-400');
-            }
+            // Allow partial grading, keep the text green and friendly!
+            counterElement.classList.remove('text-pink-400');
+            counterElement.classList.add('text-green-400');
         }
 
         function checkAnswers() {
-            const missingKeys = [];
+            let evaluableCount = 0;
             for(let i=0; i<state.totalQuestions; i++) {
-                if(state.correctAnswers[i] === null || (Array.isArray(state.correctAnswers[i]) && state.correctAnswers[i].length === 0)) {
-                    missingKeys.push(i+1);
+                if(state.correctAnswers[i] !== null && !(Array.isArray(state.correctAnswers[i]) && state.correctAnswers[i].length === 0)) {
+                    evaluableCount++;
                 }
             }
             
-            if (missingKeys.length > 0) {
-                showMessage(`Oops! You forgot to enter the answer key for questions: ${missingKeys.join(', ')}`, 'error');
+            if (evaluableCount === 0) {
+                showMessage(`Oops! Please enter the answer key for at least one question so we can grade it.`, 'error');
                 return;
             }
 
@@ -680,15 +677,26 @@
 
             let score = 0;
             let skipped = 0;
-            let flaggedCount = state.flags.filter(f => f).length;
+            let flaggedCount = 0;
 
             for (let i = 0; i < state.totalQuestions; i++) {
                 const userAns = state.userAnswers[i];
                 let correctAns = state.correctAnswers[i]; 
                 const qContainer = document.getElementById(`q-container-${i}`);
                 
-                let isCorrect = false;
                 let qType = i < state.numSCQ ? 'SCQ' : (i < state.numSCQ + state.numMCQ ? 'MCQ' : 'INT');
+
+                // SKIP GRADING THIS QUESTION IF NO ANSWER KEY IS PROVIDED
+                if (correctAns === null || (Array.isArray(correctAns) && correctAns.length === 0)) {
+                    qContainer.classList.add('opacity-40', 'grayscale'); // Dim it to show it was ignored
+                    if(qType === 'INT') {
+                        const el = document.getElementById(`int-input-${i}`);
+                        if(el) el.disabled = true;
+                    }
+                    continue; // Skip the rest of the grading logic for this question
+                }
+
+                let isCorrect = false;
 
                 if (qType === 'SCQ') {
                     if (userAns !== null && userAns === correctAns) isCorrect = true;
@@ -705,6 +713,7 @@
                 }
 
                 if (state.flags[i]) {
+                    flaggedCount++;
                     qContainer.classList.add('bg-yellow-50', 'border-yellow-200', 'border-2');
                 }
 
@@ -774,8 +783,9 @@
             checkingPanel.classList.add('hidden');
             resultsPanel.classList.remove('hidden');
             
-            document.getElementById('resultScore').innerText = `${score}/${state.totalQuestions}`;
-            const percentage = Math.round((score / state.totalQuestions) * 100);
+            // Grade using ONLY the evaluableCount (the ones you actually entered an answer key for!)
+            document.getElementById('resultScore').innerText = `${score}/${evaluableCount}`;
+            const percentage = Math.round((score / evaluableCount) * 100);
             document.getElementById('resultPercentage').innerText = `${percentage}%`;
             document.getElementById('resultSkipped').innerText = skipped;
             document.getElementById('resultFlagged').innerText = flaggedCount;
