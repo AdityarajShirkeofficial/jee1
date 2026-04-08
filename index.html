@@ -134,18 +134,24 @@
         </header>
 
         <!-- Setup Panel -->
-        <div id="setupPanel" class="bg-white rounded-[2rem] shadow-lg p-6 sm:p-8 mb-8 border-4 border-white flex flex-col items-center gap-6">
+        <div id="setupPanel" class="bg-white rounded-[2rem] shadow-lg p-6 sm:p-8 mb-8 border-4 border-white flex flex-col items-center gap-6 relative">
             
-            <h2 class="text-xl font-black text-purple-800 w-full text-center sm:text-left">🛠️ Build Your Exam Paper</h2>
+            <div class="flex justify-between items-center w-full">
+                <h2 class="text-xl font-black text-purple-800 text-center sm:text-left">🛠️ Build Your Exam Paper</h2>
+                <button onclick="hardResetSettings()" class="text-[10px] sm:text-xs font-black text-purple-300 hover:text-red-500 transition-all flex items-center gap-1.5 bg-purple-50 hover:bg-red-50 px-3 py-2 rounded-xl border-2 border-transparent hover:border-red-200 active:scale-95" title="Restore Default Settings">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span class="hidden sm:inline uppercase tracking-wider">Reset Defaults</span>
+                </button>
+            </div>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
                 <!-- Interactive SCQ Controller -->
                 <div class="flex flex-col items-center bg-purple-50 p-4 rounded-2xl border-b-4 border-2 border-purple-200 w-full">
                     <span class="text-xs font-black text-purple-500 uppercase tracking-widest mb-3 flex items-center gap-1" title="Single Correct Questions"><span>⚪</span> SCQ (Single)</span>
                     <div class="flex items-center gap-2">
-                        <button onclick="adjustQuestions('numSCQ', -1)" class="w-10 h-10 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-purple-100">-1</button>
+                        <button onclick="adjustInput('numSCQ', -1)" class="w-10 h-10 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-purple-100">-1</button>
                         <input type="number" id="numSCQ" value="20" min="0" max="100" class="w-16 bg-white border-4 border-purple-200 rounded-xl text-center font-black text-2xl text-purple-700 outline-none focus:border-pink-400 py-1 shadow-inner">
-                        <button onclick="adjustQuestions('numSCQ', 1)" class="w-10 h-10 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-purple-100">+1</button>
+                        <button onclick="adjustInput('numSCQ', 1)" class="w-10 h-10 rounded-full bg-white text-purple-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-purple-100">+1</button>
                     </div>
                 </div>
 
@@ -153,9 +159,9 @@
                 <div class="flex flex-col items-center bg-pink-50 p-4 rounded-2xl border-b-4 border-2 border-pink-200 w-full">
                     <span class="text-xs font-black text-pink-500 uppercase tracking-widest mb-3 flex items-center gap-1" title="Multiple Correct Questions"><span>🟦</span> MCQ (Multiple)</span>
                     <div class="flex items-center gap-2">
-                        <button onclick="adjustQuestions('numMCQ', -1)" class="w-10 h-10 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-pink-100">-1</button>
+                        <button onclick="adjustInput('numMCQ', -1)" class="w-10 h-10 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-pink-100">-1</button>
                         <input type="number" id="numMCQ" value="10" min="0" max="100" class="w-16 bg-white border-4 border-pink-200 rounded-xl text-center font-black text-2xl text-pink-600 outline-none focus:border-purple-400 py-1 shadow-inner">
-                        <button onclick="adjustQuestions('numMCQ', 1)" class="w-10 h-10 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-pink-100">+1</button>
+                        <button onclick="adjustInput('numMCQ', 1)" class="w-10 h-10 rounded-full bg-white text-pink-500 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-pink-100">+1</button>
                     </div>
                 </div>
 
@@ -163,10 +169,63 @@
                 <div class="flex flex-col items-center bg-blue-50 p-4 rounded-2xl border-b-4 border-2 border-blue-200 w-full">
                     <span class="text-xs font-black text-blue-500 uppercase tracking-widest mb-3 flex items-center gap-1" title="Numerical / Integer Questions"><span>🔢</span> Integer Type</span>
                     <div class="flex items-center gap-2">
-                        <button onclick="adjustQuestions('numInt', -1)" class="w-10 h-10 rounded-full bg-white text-blue-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-blue-100">-1</button>
+                        <button onclick="adjustInput('numInt', -1)" class="w-10 h-10 rounded-full bg-white text-blue-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-blue-100">-1</button>
                         <input type="number" id="numInt" value="5" min="0" max="100" class="w-16 bg-white border-4 border-blue-200 rounded-xl text-center font-black text-2xl text-blue-700 outline-none focus:border-pink-400 py-1 shadow-inner">
-                        <button onclick="adjustQuestions('numInt', 1)" class="w-10 h-10 rounded-full bg-white text-blue-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-blue-100">+1</button>
+                        <button onclick="adjustInput('numInt', 1)" class="w-10 h-10 rounded-full bg-white text-blue-600 font-black shadow-sm hover:scale-110 active:scale-95 transition flex items-center justify-center text-lg border-2 border-blue-100">+1</button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Custom Marking Scheme -->
+            <div class="w-full bg-purple-50/50 p-6 rounded-2xl border-2 border-purple-100 mt-2">
+                <h3 class="text-lg font-black text-purple-800 mb-4 flex items-center gap-2"><span>⚖️</span> Custom Marking Scheme</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- SCQ Marks -->
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs font-black text-purple-500 uppercase tracking-widest">SCQ Marks</span>
+                        <div class="flex gap-2">
+                            <div class="flex items-center bg-white border-2 border-green-200 rounded-xl px-3 py-1.5 w-full shadow-inner" title="Marks for Correct Answer">
+                                <span class="text-green-500 font-black mr-1">+</span>
+                                <input type="number" id="scqPos" value="4" min="1" max="10" class="w-full text-green-700 font-black outline-none bg-transparent text-center">
+                            </div>
+                            <div class="flex items-center bg-white border-2 border-red-200 rounded-xl px-3 py-1.5 w-full shadow-inner" title="Marks Deducted for Wrong Answer">
+                                <span class="text-red-500 font-black mr-1">-</span>
+                                <input type="number" id="scqNeg" value="1" min="0" max="10" class="w-full text-red-700 font-black outline-none bg-transparent text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MCQ Marks -->
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs font-black text-pink-500 uppercase tracking-widest">MCQ Marks</span>
+                        <div class="flex gap-2">
+                            <div class="flex items-center bg-white border-2 border-green-200 rounded-xl px-3 py-1.5 w-full shadow-inner" title="Marks for Correct Answer">
+                                <span class="text-green-500 font-black mr-1">+</span>
+                                <input type="number" id="mcqPos" value="4" min="1" max="10" class="w-full text-green-700 font-black outline-none bg-transparent text-center">
+                            </div>
+                            <div class="flex items-center bg-white border-2 border-red-200 rounded-xl px-3 py-1.5 w-full shadow-inner" title="Marks Deducted for Wrong Answer">
+                                <span class="text-red-500 font-black mr-1">-</span>
+                                <input type="number" id="mcqNeg" value="1" min="0" max="10" class="w-full text-red-700 font-black outline-none bg-transparent text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INT Marks -->
+                    <div class="flex flex-col gap-2">
+                        <span class="text-xs font-black text-blue-500 uppercase tracking-widest">Integer Marks</span>
+                        <div class="flex gap-2">
+                            <div class="flex items-center bg-white border-2 border-green-200 rounded-xl px-3 py-1.5 w-full shadow-inner" title="Marks for Correct Answer">
+                                <span class="text-green-500 font-black mr-1">+</span>
+                                <input type="number" id="intPos" value="4" min="1" max="10" class="w-full text-green-700 font-black outline-none bg-transparent text-center">
+                            </div>
+                            <div class="flex items-center bg-white border-2 border-red-200 rounded-xl px-3 py-1.5 w-full shadow-inner" title="Marks Deducted for Wrong Answer">
+                                <span class="text-red-500 font-black mr-1">-</span>
+                                <input type="number" id="intNeg" value="0" min="0" max="10" class="w-full text-red-700 font-black outline-none bg-transparent text-center">
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
@@ -175,7 +234,7 @@
                     🚀 Let's Practice!
                 </button>
                 <button onclick="resetApp()" class="bg-purple-100 text-purple-700 px-8 py-4 rounded-2xl font-black text-lg border-b-4 border-purple-300 active:border-b-0 active:translate-y-1 transition-all hover:bg-purple-200">
-                    Reset Settings
+                    Clear Paper (Keep Settings)
                 </button>
             </div>
         </div>
@@ -203,19 +262,17 @@
 
         </div>
 
-        <!-- Checking Input Panel (Upgraded Rapid Entry Mode) -->
+        <!-- Checking Input Panel (Rapid Entry Mode) -->
         <div id="checkingPanel" class="bg-purple-900 rounded-[2rem] shadow-2xl p-8 sm:p-10 mt-8 hidden text-white border-4 border-purple-700 relative overflow-hidden">
-            <!-- Decorative circle -->
             <div class="absolute -top-10 -right-10 w-40 h-40 bg-pink-500 rounded-full opacity-20 blur-2xl pointer-events-none"></div>
             
             <h3 class="text-2xl font-black mb-2 relative z-10 flex items-center gap-2"><span>⌨️</span> Rapid Typewriter Mode</h3>
             <p class="text-purple-200 text-sm font-bold mb-6 relative z-10">
                 Keep your eyes on your book! Answers are grouped in 5s. <br>
                 <span class="text-yellow-300">💡 Tip: Only enter the answer key for the questions you want to check. Blank ones are ignored!</span><br>
-                <span class="text-pink-300">Magic:</span> For Single Choice (SCQ), just type A, B, C, or D and it will automatically jump to the next box! Use ⬆️ ⬇️ arrows to navigate.
+                <span class="text-pink-300">Magic:</span> For Single Choice (SCQ), just type A, B, C, or D and it will automatically jump to the next box!
             </p>
             
-            <!-- Rapid Answer Key Grid -->
             <div id="rapidKeyGrid" class="max-h-[55vh] overflow-y-auto p-2 sm:p-4 bg-purple-950/80 rounded-2xl border-2 border-purple-800 mb-6 relative z-10 custom-scrollbar shadow-inner">
                 <!-- Javascript will populate chunks of 5 here -->
             </div>
@@ -234,11 +291,11 @@
             
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
                 <div class="bg-purple-50 p-6 rounded-3xl border-2 border-purple-100 text-center transform hover:scale-105 transition-transform shadow-sm">
-                    <p class="text-purple-400 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>🎯</span> Score</p>
-                    <p class="text-5xl font-black text-purple-600" id="resultScore">0/0</p>
+                    <p class="text-purple-400 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1" title="Based on your custom marking scheme"><span>🎯</span> Final Score</p>
+                    <p class="text-5xl font-black text-purple-600" id="resultScore">0</p>
                 </div>
                 <div class="bg-green-50 p-6 rounded-3xl border-2 border-green-100 text-center transform hover:scale-105 transition-transform shadow-sm">
-                    <p class="text-green-500 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>📈</span> Accuracy</p>
+                    <p class="text-green-500 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1" title="Correct Questions / Evaluated Questions"><span>📈</span> Accuracy</p>
                     <p class="text-5xl font-black text-green-600" id="resultPercentage">0%</p>
                 </div>
                 <div class="bg-yellow-50 p-6 rounded-3xl border-2 border-yellow-100 text-center transform hover:scale-105 transition-transform shadow-sm">
@@ -248,6 +305,14 @@
                 <div class="bg-slate-50 p-6 rounded-3xl border-2 border-slate-200 text-center transform hover:scale-105 transition-transform shadow-sm">
                     <p class="text-slate-400 text-sm font-black uppercase tracking-widest mb-2 flex justify-center items-center gap-1"><span>⏭️</span> Skipped</p>
                     <p class="text-5xl font-black text-slate-500" id="resultSkipped">0</p>
+                </div>
+            </div>
+
+            <!-- Detailed Section Analysis -->
+            <div class="mb-10">
+                <h3 class="text-2xl font-black text-purple-900 mb-4 border-b-4 border-purple-100 pb-2">📊 Detailed Section Analysis</h3>
+                <div id="detailedAnalysisGrid" class="flex flex-col gap-4">
+                    <!-- Populated by JS -->
                 </div>
             </div>
 
@@ -294,20 +359,27 @@
             numMCQ: 10,
             numInt: 5,
             totalQuestions: 0,
-            userAnswers: [], // Array to hold string (SCQ), array (MCQ), or number (INT)
+            
+            // Custom Marking Scheme State
+            marks: {
+                SCQ: { p: 4, n: 1 },
+                MCQ: { p: 4, n: 1 },
+                INT: { p: 4, n: 0 }
+            },
+
+            userAnswers: [], 
             flags: [],       
             feynmanNotes: [],
             correctAnswers: [], 
             mode: 'setup', 
             
-            // Pomodoro State
-            timeLeft: 25 * 60, // 25 mins in seconds
+            timeLeft: 25 * 60, 
             timerInterval: null,
             timerRunning: false,
             currentQuestionForNote: null 
         };
 
-        const LETTERS = ['A', 'B', 'C', 'D']; // Locked to 4 options for JEE
+        const LETTERS = ['A', 'B', 'C', 'D']; 
 
         // --- DOM Elements ---
         const omrContainer = document.getElementById('omrContainer');
@@ -385,7 +457,7 @@
         }
 
         // --- Interactive Setup Logic ---
-        function adjustQuestions(id, change) {
+        function adjustInput(id, change) {
             let input = document.getElementById(id);
             let val = parseInt(input.value);
             if (isNaN(val)) val = 0; 
@@ -403,13 +475,24 @@
             const scq = parseInt(document.getElementById('numSCQ').value) || 0;
             const mcq = parseInt(document.getElementById('numMCQ').value) || 0;
             const intQ = parseInt(document.getElementById('numInt').value) || 0;
-            
             const total = scq + mcq + intQ;
 
             if (total < 1 || total > 300) {
                 showMessage('Please select between 1 and 300 total questions.', 'error');
                 return;
             }
+
+            saveSettings(); // Auto-save your custom setup
+
+            // Save the Custom Marking Scheme accurately
+            state.marks.SCQ.p = Math.abs(parseFloat(document.getElementById('scqPos').value)) || 4;
+            state.marks.SCQ.n = Math.abs(parseFloat(document.getElementById('scqNeg').value)) || 1;
+            
+            state.marks.MCQ.p = Math.abs(parseFloat(document.getElementById('mcqPos').value)) || 4;
+            state.marks.MCQ.n = Math.abs(parseFloat(document.getElementById('mcqNeg').value)) || 1;
+            
+            state.marks.INT.p = Math.abs(parseFloat(document.getElementById('intPos').value)) || 4;
+            state.marks.INT.n = Math.abs(parseFloat(document.getElementById('intNeg').value)) || 0;
 
             state.numSCQ = scq;
             state.numMCQ = mcq;
@@ -437,13 +520,13 @@
                 let typeLabel = '';
                 if (i < scq) {
                     qType = 'SCQ';
-                    typeLabel = '<span class="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-purple-200">SCQ</span>';
+                    typeLabel = `<span class="text-[10px] bg-purple-100 text-purple-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-purple-200" title="+${state.marks.SCQ.p} / -${state.marks.SCQ.n}">SCQ (+${state.marks.SCQ.p}, -${state.marks.SCQ.n})</span>`;
                 } else if (i < scq + mcq) {
                     qType = 'MCQ';
-                    typeLabel = '<span class="text-[10px] bg-pink-100 text-pink-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-pink-200">MCQ</span>';
+                    typeLabel = `<span class="text-[10px] bg-pink-100 text-pink-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-pink-200" title="+${state.marks.MCQ.p} / -${state.marks.MCQ.n}">MCQ (+${state.marks.MCQ.p}, -${state.marks.MCQ.n})</span>`;
                 } else {
                     qType = 'INT';
-                    typeLabel = '<span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-blue-200">INT</span>';
+                    typeLabel = `<span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-md font-bold absolute -top-2 left-10 shadow-sm border border-blue-200" title="+${state.marks.INT.p} / -${state.marks.INT.n}">INT (+${state.marks.INT.p}, -${state.marks.INT.n})</span>`;
                 }
 
                 html += `
@@ -557,8 +640,6 @@
             switchModeBtn.classList.add('hidden');
             checkingPanel.classList.remove('hidden');
             
-            // Build Rapid Keyboard Entry Grid
-            // Creates a CSS grid that holds chunks of 5 questions each to match printed books
             let keyHtml = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">';
             
             for (let chunk = 0; chunk < state.totalQuestions; chunk += 5) {
@@ -589,7 +670,6 @@
             
             checkingPanel.scrollIntoView({ behavior: 'smooth' });
             
-            // Auto focus the very first input box to save a click
             setTimeout(() => {
                 const firstInput = document.getElementById('key-input-0');
                 if (firstInput) firstInput.focus();
@@ -601,42 +681,34 @@
             let val = e.target.value.toUpperCase();
             
             if(type === 'SCQ') {
-                // Filter strictly to A, B, C, D and keep only 1 letter
                 val = val.replace(/[^A-D]/g, '').substring(0,1);
                 e.target.value = val;
                 state.correctAnswers[index] = val || null;
                 
-                // Magical Auto-Advance!
                 if(val) {
                     let next = document.getElementById(`key-input-${index+1}`);
                     if(next) next.focus();
                 }
             } 
             else if(type === 'MCQ') {
-                // Filter to A, B, C, D but allow multiple
                 val = val.replace(/[^A-D]/g, '');
-                // Remove duplicates smartly (e.g. "AAB" -> "AB")
                 val = [...new Set(val.split(''))].join('');
                 e.target.value = val;
                 state.correctAnswers[index] = val.length ? val.split('') : null;
-                // No auto-advance here because they might want to type "AC". They will press Enter to advance.
             } 
             else if(type === 'INT') {
                 state.correctAnswers[index] = val || null;
-                // Native number input, user presses Enter to advance
             }
             
             updateKeyCounter();
         }
 
         function handleRapidNav(e, index) {
-            // Allow user to use Enter or Arrow Down to jump to the next box manually
             if(e.key === 'Enter' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 let next = document.getElementById(`key-input-${index+1}`);
                 if(next) next.focus();
             } 
-            // Allow them to quickly fix a mistake by hitting Arrow Up
             else if(e.key === 'ArrowUp') {
                 e.preventDefault();
                 let prev = document.getElementById(`key-input-${index-1}`);
@@ -655,11 +727,11 @@
             const counterElement = document.getElementById('keyLengthCounter');
             counterElement.innerText = `${filledCount} / ${state.totalQuestions} answers entered`;
             
-            // Allow partial grading, keep the text green and friendly!
             counterElement.classList.remove('text-pink-400');
             counterElement.classList.add('text-green-400');
         }
 
+        // --- NEW ADVANCED GRADING ENGINE ---
         function checkAnswers() {
             let evaluableCount = 0;
             for(let i=0; i<state.totalQuestions; i++) {
@@ -675,9 +747,19 @@
 
             hideMessage();
 
-            let score = 0;
-            let skipped = 0;
+            // Detailed tracking objects for deep analysis (Added 'partial' tracker)
+            let stats = {
+                SCQ: { attempted: 0, correct: 0, incorrect: 0, partial: 0, skipped: 0, score: 0, maxScore: 0, evaluable: 0 },
+                MCQ: { attempted: 0, correct: 0, incorrect: 0, partial: 0, skipped: 0, score: 0, maxScore: 0, evaluable: 0 },
+                INT: { attempted: 0, correct: 0, incorrect: 0, partial: 0, skipped: 0, score: 0, maxScore: 0, evaluable: 0 }
+            };
+
+            let totalScore = 0;
+            let totalMaxScore = 0;
+            let totalCorrect = 0;
+            let totalAttempted = 0;
             let flaggedCount = 0;
+            let totalSkippedOverall = 0;
 
             for (let i = 0; i < state.totalQuestions; i++) {
                 const userAns = state.userAnswers[i];
@@ -686,31 +768,22 @@
                 
                 let qType = i < state.numSCQ ? 'SCQ' : (i < state.numSCQ + state.numMCQ ? 'MCQ' : 'INT');
 
-                // SKIP GRADING THIS QUESTION IF NO ANSWER KEY IS PROVIDED
+                // IGNORING QUESTIONS WITHOUT ANSWER KEY
                 if (correctAns === null || (Array.isArray(correctAns) && correctAns.length === 0)) {
-                    qContainer.classList.add('opacity-40', 'grayscale'); // Dim it to show it was ignored
+                    qContainer.classList.add('opacity-40', 'grayscale'); 
                     if(qType === 'INT') {
                         const el = document.getElementById(`int-input-${i}`);
                         if(el) el.disabled = true;
                     }
-                    continue; // Skip the rest of the grading logic for this question
+                    continue; 
                 }
 
-                let isCorrect = false;
-
-                if (qType === 'SCQ') {
-                    if (userAns !== null && userAns === correctAns) isCorrect = true;
-                } else if (qType === 'MCQ') {
-                    if (userAns !== null) {
-                        const userStr = [...userAns].sort().join('');
-                        const correctStr = [...correctAns].sort().join('');
-                        if (userStr === correctStr) isCorrect = true;
-                    }
-                } else if (qType === 'INT') {
-                    if (userAns !== null) {
-                        if (parseFloat(userAns) === parseFloat(correctAns)) isCorrect = true;
-                    }
-                }
+                stats[qType].evaluable++;
+                stats[qType].maxScore += state.marks[qType].p;
+                totalMaxScore += state.marks[qType].p;
+                
+                let qStatus = 'skipped';
+                let qScore = 0;
 
                 if (state.flags[i]) {
                     flaggedCount++;
@@ -718,38 +791,87 @@
                 }
 
                 if (userAns !== null) {
-                    if (isCorrect) {
-                        score++;
+                    stats[qType].attempted++;
+                    totalAttempted++;
+
+                    // --- GRADING LOGIC WITH PARTIAL MARKS ---
+                    if (qType === 'SCQ') {
+                        if (userAns === correctAns) {
+                            qStatus = 'correct';
+                            qScore = state.marks.SCQ.p;
+                        } else {
+                            qStatus = 'incorrect';
+                            qScore = -state.marks.SCQ.n;
+                        }
+                    } else if (qType === 'MCQ') {
+                        let hasWrongOption = false;
+                        userAns.forEach(ans => {
+                            if (!correctAns.includes(ans)) hasWrongOption = true;
+                        });
+
+                        if (hasWrongOption) {
+                            // Selected a wrong option -> Negative marking
+                            qStatus = 'incorrect';
+                            qScore = -state.marks.MCQ.n;
+                        } else {
+                            if (userAns.length === correctAns.length) {
+                                // Exactly right
+                                qStatus = 'correct';
+                                qScore = state.marks.MCQ.p;
+                            } else {
+                                // Partial correctness
+                                qStatus = 'partial';
+                                const missedCount = correctAns.length - userAns.length;
+                                // Calculation: custom P - missed options
+                                qScore = Math.max(0, state.marks.MCQ.p - missedCount);
+                            }
+                        }
+                    } else if (qType === 'INT') {
+                        if (parseFloat(userAns) === parseFloat(correctAns)) {
+                            qStatus = 'correct';
+                            qScore = state.marks.INT.p;
+                        } else {
+                            qStatus = 'incorrect';
+                            qScore = -state.marks.INT.n;
+                        }
+                    }
+
+                    // APPLY MARKS
+                    stats[qType][qStatus]++;
+                    // We consider partial as a "win" for general accuracy tracking
+                    if (qStatus === 'correct' || qStatus === 'partial') totalCorrect++;
+                    stats[qType].score += qScore;
+                    totalScore += qScore;
+
+                    // UI UPDATES FOR ATTEMPTED
+                    if (qStatus === 'correct') {
                         if (qType === 'INT') {
                             document.getElementById(`int-input-${i}`).classList.add('bg-green-100', 'text-green-800', 'border-green-500');
                         } else {
                             if(qType === 'SCQ') document.getElementById(`bubble-${i}-${userAns}`).classList.add('correct');
                             if(qType === 'MCQ') userAns.forEach(l => document.getElementById(`bubble-${i}-${l}`).classList.add('correct'));
                         }
-                    } else {
+                    } else if (qStatus === 'incorrect' || qStatus === 'partial') {
                         document.getElementById(`feynman-btn-${i}`).classList.remove('hidden');
                         
                         if (qType === 'INT') {
                             const input = document.getElementById(`int-input-${i}`);
                             input.classList.add('bg-red-100', 'text-red-800', 'border-red-500', 'line-through');
-                            input.outerHTML += `<span class="ml-2 font-black text-green-600 bg-green-100 px-3 py-1.5 rounded-xl border-2 border-green-400 shadow-sm">Ans: ${correctAns}</span>`;
+                            input.insertAdjacentHTML('afterend', `<span class="ml-2 font-black text-green-600 bg-green-100 px-3 py-1.5 rounded-xl border-2 border-green-400 shadow-sm">Ans: ${correctAns}</span>`);
                         } else if (qType === 'SCQ') {
                             document.getElementById(`bubble-${i}-${userAns}`).classList.add('incorrect');
                             const b = document.getElementById(`bubble-${i}-${correctAns}`);
                             if(b) b.classList.add('missed-correct');
                         } else if (qType === 'MCQ') {
-                            const correctLetters = correctAns; 
-                            
                             userAns.forEach(l => {
                                 const b = document.getElementById(`bubble-${i}-${l}`);
-                                if (correctLetters.includes(l)) {
+                                if (correctAns.includes(l)) {
                                     b.classList.add('correct'); 
                                 } else {
                                     b.classList.add('incorrect'); 
                                 }
                             });
-                            
-                            correctLetters.forEach(l => {
+                            correctAns.forEach(l => {
                                 if (!userAns.includes(l)) {
                                     const b = document.getElementById(`bubble-${i}-${l}`);
                                     if(b) b.classList.add('missed-correct');
@@ -758,13 +880,15 @@
                         }
                     }
                 } else {
-                    skipped++;
+                    // SKIPPED QUESTIONS (0 MARKS)
+                    stats[qType].skipped++;
+                    totalSkippedOverall++;
                     document.getElementById(`feynman-btn-${i}`).classList.remove('hidden');
                     
                     if (qType === 'INT') {
                         const input = document.getElementById(`int-input-${i}`);
                         input.disabled = true;
-                        input.outerHTML += `<span class="ml-2 font-black text-green-600 bg-green-100 px-3 py-1.5 rounded-xl border-2 border-green-400 shadow-sm">Ans: ${correctAns}</span>`;
+                        input.insertAdjacentHTML('afterend', `<span class="ml-2 font-black text-green-600 bg-green-100 px-3 py-1.5 rounded-xl border-2 border-green-400 shadow-sm">Ans: ${correctAns}</span>`);
                     } else {
                         const correctLetters = qType === 'SCQ' ? [correctAns] : correctAns; 
                         correctLetters.forEach(l => {
@@ -778,17 +902,81 @@
                     const el = document.getElementById(`int-input-${i}`);
                     if(el) el.disabled = true;
                 }
+
+                // Append mini score badge directly onto the question container for quick feedback!
+                if (qStatus !== 'skipped') {
+                    let scoreColor = qScore > 0 ? 'text-green-600 bg-green-100 border-green-300' : (qScore < 0 ? 'text-red-600 bg-red-100 border-red-300' : 'text-slate-500 bg-slate-100 border-slate-300');
+                    let scoreText = qScore > 0 ? `+${qScore}` : qScore;
+                    qContainer.innerHTML += `<div class="absolute right-4 top-4 text-xs font-black px-2 py-1 rounded-lg border-2 ${scoreColor} shadow-sm">${scoreText} marks</div>`;
+                }
             }
 
             checkingPanel.classList.add('hidden');
             resultsPanel.classList.remove('hidden');
             
-            // Grade using ONLY the evaluableCount (the ones you actually entered an answer key for!)
-            document.getElementById('resultScore').innerText = `${score}/${evaluableCount}`;
-            const percentage = Math.round((score / evaluableCount) * 100);
-            document.getElementById('resultPercentage').innerText = `${percentage}%`;
-            document.getElementById('resultSkipped').innerText = skipped;
+            // --- UPDATE OVERALL RESULTS TOP UI ---
+            document.getElementById('resultScore').innerHTML = `${totalScore} <span class="text-xl text-purple-400">/ ${totalMaxScore}</span>`;
+            
+            // Accuracy based on Attempted Questions
+            const accuracy = totalAttempted === 0 ? 0 : Math.round((totalCorrect / totalAttempted) * 100);
+            document.getElementById('resultPercentage').innerText = `${accuracy}%`;
+            
+            document.getElementById('resultSkipped').innerText = totalSkippedOverall;
             document.getElementById('resultFlagged').innerText = flaggedCount;
+
+            // --- BUILD DETAILED SECTION ANALYSIS UI ---
+            let analysisHtml = '';
+            const sectionNames = { SCQ: '⚪ Single Correct (SCQ)', MCQ: '🟦 Multiple Correct (MCQ)', INT: '🔢 Integer Type' };
+
+            for (const type of ['SCQ', 'MCQ', 'INT']) {
+                const s = stats[type];
+                if (s.evaluable > 0) {
+                    // Add partial marking block ONLY for MCQ
+                    let partialBlock = '';
+                    if (type === 'MCQ' && s.partial > 0) {
+                        partialBlock = `
+                        <div class="bg-yellow-100 text-yellow-700 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[100px] shadow-inner">
+                            <span class="text-lg">⚠️ ${s.partial}</span>
+                            <span class="text-xs uppercase tracking-wider opacity-75">Partial</span>
+                            <span class="text-xs mt-1 bg-yellow-200 px-2 rounded font-bold">Varies</span>
+                        </div>`;
+                    }
+
+                    analysisHtml += `
+                        <div class="bg-purple-50 p-5 rounded-3xl border-2 border-purple-200 flex flex-col lg:flex-row justify-between items-center gap-6 shadow-sm">
+                            <div class="w-full lg:w-1/4 text-center lg:text-left border-b-2 border-purple-100 lg:border-b-0 pb-4 lg:pb-0">
+                                <h4 class="text-xl font-black text-purple-900 mb-1">${sectionNames[type]}</h4>
+                                <p class="text-sm font-bold text-purple-500">${s.evaluable} Questions Graded</p>
+                            </div>
+                            
+                            <div class="flex flex-wrap justify-center gap-4 w-full lg:w-auto text-sm font-black">
+                                <div class="bg-green-100 text-green-700 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[100px] shadow-inner">
+                                    <span class="text-lg">✅ ${s.correct}</span>
+                                    <span class="text-xs uppercase tracking-wider opacity-75">Perfect</span>
+                                    <span class="text-xs mt-1 bg-green-200 px-2 rounded font-bold">+${s.correct * state.marks[type].p} marks</span>
+                                </div>
+                                ${partialBlock}
+                                <div class="bg-red-100 text-red-700 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[100px] shadow-inner">
+                                    <span class="text-lg">❌ ${s.incorrect}</span>
+                                    <span class="text-xs uppercase tracking-wider opacity-75">Wrong</span>
+                                    <span class="text-xs mt-1 bg-red-200 px-2 rounded font-bold">-${s.incorrect * state.marks[type].n} marks</span>
+                                </div>
+                                <div class="bg-slate-200 text-slate-600 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[100px] shadow-inner">
+                                    <span class="text-lg">⏭️ ${s.skipped}</span>
+                                    <span class="text-xs uppercase tracking-wider opacity-75">Skipped</span>
+                                    <span class="text-xs mt-1 bg-slate-300 px-2 rounded font-bold">0 marks</span>
+                                </div>
+                            </div>
+
+                            <div class="w-full lg:w-1/4 text-center lg:text-right bg-white p-4 rounded-2xl border-2 border-purple-100">
+                                <p class="text-xs font-black text-purple-400 uppercase tracking-widest mb-1">Section Score</p>
+                                <span class="text-4xl font-black text-purple-700">${s.score} <span class="text-lg text-purple-400">/ ${s.maxScore}</span></span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('detailedAnalysisGrid').innerHTML = analysisHtml;
 
             resultsPanel.scrollIntoView({ behavior: 'smooth' });
         }
@@ -840,9 +1028,8 @@
             resultsPanel.classList.add('hidden');
             hideMessage();
             
-            document.getElementById('numSCQ').value = 20;
-            document.getElementById('numMCQ').value = 10;
-            document.getElementById('numInt').value = 5;
+            // Note: We purposely do NOT reset the setup inputs here anymore, 
+            // so your previous settings are restored and preserved!
             
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -861,6 +1048,65 @@
         function hideMessage() {
             messageArea.classList.add('hidden');
         }
+
+        // --- Auto-Save Settings Logic ---
+        function saveSettings() {
+            const settings = {
+                numSCQ: document.getElementById('numSCQ').value,
+                numMCQ: document.getElementById('numMCQ').value,
+                numInt: document.getElementById('numInt').value,
+                scqPos: document.getElementById('scqPos').value,
+                scqNeg: document.getElementById('scqNeg').value,
+                mcqPos: document.getElementById('mcqPos').value,
+                mcqNeg: document.getElementById('mcqNeg').value,
+                intPos: document.getElementById('intPos').value,
+                intNeg: document.getElementById('intNeg').value
+            };
+            localStorage.setItem('omrBuddySettings', JSON.stringify(settings));
+        }
+
+        function hardResetSettings() {
+            // Restore visual inputs
+            document.getElementById('numSCQ').value = 20;
+            document.getElementById('numMCQ').value = 10;
+            document.getElementById('numInt').value = 5;
+            
+            document.getElementById('scqPos').value = 4;
+            document.getElementById('scqNeg').value = 1;
+            
+            document.getElementById('mcqPos').value = 4;
+            document.getElementById('mcqNeg').value = 1;
+            
+            document.getElementById('intPos').value = 4;
+            document.getElementById('intNeg').value = 0;
+            
+            // Auto-save the restored defaults
+            saveSettings();
+            
+            // Show a friendly confirmation that disappears after 3 seconds
+            showMessage("All settings restored to factory defaults! ✨", "info");
+            setTimeout(hideMessage, 3000);
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('omrBuddySettings');
+            if (saved) {
+                try {
+                    const settings = JSON.parse(saved);
+                    if (settings.numSCQ) document.getElementById('numSCQ').value = settings.numSCQ;
+                    if (settings.numMCQ) document.getElementById('numMCQ').value = settings.numMCQ;
+                    if (settings.numInt) document.getElementById('numInt').value = settings.numInt;
+                    if (settings.scqPos) document.getElementById('scqPos').value = settings.scqPos;
+                    if (settings.scqNeg) document.getElementById('scqNeg').value = settings.scqNeg;
+                    if (settings.mcqPos) document.getElementById('mcqPos').value = settings.mcqPos;
+                    if (settings.mcqNeg) document.getElementById('mcqNeg').value = settings.mcqNeg;
+                    if (settings.intPos) document.getElementById('intPos').value = settings.intPos;
+                    if (settings.intNeg) document.getElementById('intNeg').value = settings.intNeg;
+                } catch(e) { console.error("Could not load settings", e); }
+            }
+        }
+
+        window.onload = loadSettings;
     </script>
 </body>
 </html>
